@@ -144,6 +144,7 @@ Who it is for: mainly total beginners. Lingxi is 4-dan and wants a 死活题 tra
 
 1. Host the site so a classmate can open it without Lingxi's laptop running. **Paused 2026-11-06** (see Decisions): next step is creating the Oracle server, then `deploy/push.sh <ip> --setup`. Discussed 2026-10-11: GitHub Pages can't run Python; recommended Render free + free hosted database (Neon) first, Oracle Always Free or Azure student credit if KataGo must run there.
 - Less AI-made, still open: Lingxi's own voice on the welcome page (idea A).
+- **Before 2027-02-22: renew the question robot's API key** (`my-gomind-key`). It expires that day and the robot stops answering. Create a new key at https://platform.claude.com, put it in `.env`, restart the site, and delete the old key. The last key expired unnoticed on 2026-12-06.
 
 ## Validation plan
 
