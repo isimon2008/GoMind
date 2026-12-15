@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ink Icons Preview</title>
+<style>
+  /* A preview only: the website does not load this file. Each theme's colours are copied from style.css. */
+  .theme-ink { --background: #f3eee2; --surface: #fbf8f1; --border: #d8cdb9; --text: #1f1d1a; --muted: #6f675d; --seal: #b8372b; --board: #e0bd76; }
+  .theme-wood { --background: #e7d2ad; --surface: #fbf3e4; --border: #d2b487; --text: #2e1d10; --muted: #765d45; --seal: #8a3b22; --board: #dcac5e; }
+  .theme-bamboo { --background: #e6eedb; --surface: #f8fbf1; --border: #c3d2b1; --text: #1d2a1b; --muted: #566650; --seal: #a8352b; --board: #e0bd76; }
+  .theme-night { --background: #16191f; --surface: #232831; --border: #3a414d; --text: #e9e3d6; --muted: #a39d90; --seal: #b8372b; --board: #d9b46a; }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f3eee2; color: #1f1d1a; font: 16px/1.5 -apple-system, "PingFang SC", "Helvetica Neue", sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1, h2 { font-family: "Kaiti SC", "STKaiti", "KaiTi", "Iowan Old Style", Georgia, serif; }
+  h1 { margin: 0 0 4px; font-size: 34px; }
+  .lead { margin: 0 0 28px; color: #6f675d; }
+  section.part { margin-bottom: 40px; }
+  .part > h2 { margin: 0 0 4px; font-size: 24px; }
+  .part > p { margin: 0 0 14px; color: #6f675d; }
+
+  .ink-icon { width: 1.25em; height: 1.25em; vertical-align: -0.28em; flex: none; }
+
+  /* 1. Old and new side by side */
+  .pairs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .pair { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 8px; border: 1.5px solid #d8cdb9; border-radius: 14px; background: #fbf8f1; text-align: center; }
+  .pair .faces { display: flex; align-items: center; gap: 14px; }
+  .pair .emoji { font-size: 30px; opacity: 0.85; }
+  .pair .arrow { color: #6f675d; }
+  .pair .ink-icon { width: 46px; height: 46px; }
+  .pair small { color: #6f675d; line-height: 1.3; }
+
+  /* 2. In place, in each theme */
+  .themes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .themed { padding: 18px; border-radius: 16px; background: var(--background); color: var(--text); border: 1.5px solid var(--border); }
+  .themed h3 { margin: 0 0 12px; font-size: 15px; color: var(--muted); font-weight: 600; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: 15px; }
+  .pill.on { background: var(--text); color: var(--background); border-color: var(--text); }
+  .gear { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); }
+  .gear .ink-icon { width: 24px; height: 24px; }
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .card { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--surface); font-size: 13px; color: var(--muted); }
+  .card strong { color: var(--text); font-size: 14px; }
+  .card .ink-icon { width: 30px; height: 30px; color: var(--text); margin-bottom: 4px; }
+  .card .ink-icon.big { width: 34px; height: 34px; }
+  .steps { display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; }
+  .steps span { display: inline-flex; align-items: center; gap: 6px; }
+  .heading { font-family: "Kaiti SC", "STKaiti", "KaiTi", Georgia, serif; font-size: 22px; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+
+  /* 3. Small sizes */
+  .sizes { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-end; padding: 16px; border-radius: 14px; background: #fbf8f1; border: 1.5px solid #d8cdb9; }
+  .sizes div { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+  /* 4. Phone */
+  .phone { width: 375px; max-width: 100%; margin: 0 auto; border: 10px solid #26221e; border-radius: 34px; overflow: hidden; }
+  .phone .themed { border: 0; border-radius: 0; }
+  .phone .cards { grid-template-columns: 1fr; }
+
+  @media (max-width: 760px) {
+    .themes { grid-template-columns: 1fr; }
+    .cards { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<!-- The icons, drawn once. Each is a few brush strokes in currentColor, so it takes the colour of the text around it.
+     The ink-edge filter roughens the edges a little, like ink soaking into paper. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="ink-edge" x="-15%" y="-15%" width="130%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" seed="7" result="grain"/>
+      <feDisplacementMap in="SourceGraphic" in2="grain" scale="1.9" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+      <feGaussianBlur in="rough" stdDeviation="0.45" result="soft"/>
+      <feComponentTransfer in="soft"><feFuncA type="table" tableValues="0 0 0.9 1 1"/></feComponentTransfer>
+    </filter>
+  </defs>
+  <!-- ⏱ Speed mode: an ensō-like dial, left open at the top right, with a button and two hands -->
+  <symbol id="icon-timer" viewBox="0 0 32 32">
+    <g filter="url(#ink-edge)" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M23.2 11.2 A10.2 10.2 0 1 0 25.6 15.4" stroke-width="2.8"/>
+      <path d="M12.6 4.4 L19.4 4.2" stroke-width="2.6"/>
+      <path d="M16 4.6 L16 7.4" stroke-width="2"/>
+      <path d="M16 18.6 L16 12.2" stroke-width="2.4"/>
+      <path d="M16 18.6 L20.4 20.8" stroke-width="1.8"/>
+    </g>
+  </symbol>
+  <!-- ⚡ Blitz: one sharp stroke of lightning -->
+  <symbol id="icon-blitz" viewBox="0 0 32 32">
+    <path filter="url(#ink-edge)" d="M19 2.6 L8.4 18.2 L15.2 18 L12.6 29.4 L24.2 12.8 L17.2 13.2 Z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/>
+  </symbol>
+  <!-- 🐢 Slow: a tortoise, shell, head and feet -->
+  <symbol id="icon-slow" viewBox="0 0 32 32">
+    <g filter="url(#ink-edge)" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4.4 21.4 C4.8 11.6 22.6 11 23.8 21.4 Z" stroke-width="2.6"/>
+      <path d="M9.6 15.4 L11.8 21.2 M18.6 15.2 L16.4 21.2" stroke-width="1.5"/>
+      <path d="M23.4 19.6 C25 16.4 29.4 16.6 29 19.8 C28.8 21.4 26.6 21.8 24.4 21.4" stroke-width="2.2"/>
+      <path d="M8 21.8 L7 25.4 M20 21.8 L21.2 25.4" stroke-width="2.6"/>
+      <path d="M4.6 21.2 L2.4 22.6" stroke-width="1.8"/>
+    </g>
+    <circle cx="26.6" cy="18.6" r="0.9" fill="currentColor"/>
+  </symbol>
+  <!-- ⚙ Settings: a ring with six thick teeth around a small hole -->
+  <symbol id="icon-settings" viewBox="0 0 32 32">
+    <g filter="url(#ink-edge)" fill="none" stroke="currentColor" stroke-linecap="round">
+      <circle cx="16" cy="16" r="8" stroke-width="3"/>
+      <circle cx="16" cy="16" r="2.6" stroke-width="2.2"/>
+      <path d="M16 7.6 V4.4 M23.3 11.8 L26 10.2 M23.3 20.2 L26 21.8 M16 24.4 V27.6 M8.7 20.2 L6 21.8 M8.7 11.8 L6 10.2" stroke-width="4.4"/>
+    </g>
+  </symbol>
+  <!-- ♪ Music: a note with a flag -->
+  <symbol id="icon-music" viewBox="0 0 32 32">
+    <g filter="url(#ink-edge)">
+      <ellipse cx="11.4" cy="23.2" rx="4.6" ry="3.4" transform="rotate(-22 11.4 23.2)" fill="currentColor"/>
+      <path d="M15.4 22 L15.6 5.4 C19.6 7 24.4 8.6 22.6 15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </symbol>
+  <!-- 👁 Watch: an eye in two strokes, with a solid pupil -->
+  <symbol id="icon-watch" viewBox="0 0 32 32">
+    <g filter="url(#ink-edge)">
+      <path d="M2.8 16.4 C8.4 7.4 23.6 7.2 29.2 16 M3.4 16.6 C9 24.6 23 24.8 28.8 16.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="16" cy="16.2" r="4.6" fill="currentColor"/>
+    </g>
+  </symbol>
+  <!-- ✍ Practice: a calligraphy brush leaving a stroke -->
+  <symbol id="icon-practice" viewBox="0 0 32 32">
+    <g filter="url(#ink-edge)" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M27.4 3.2 L16.6 15.6" fill="none" stroke="currentColor" stroke-width="2.6"/>
+      <path d="M14.6 14.2 L18.6 17.6" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="M15.4 16.4 C11.6 17.6 8.6 21 6.4 25.6 C11 24.6 15 22.4 17.4 18.6 Z" fill="currentColor" stroke="currentColor" stroke-width="1"/>
+      <path d="M4 29 C11 27.2 19 27.4 28.4 28.4" fill="none" stroke="currentColor" stroke-width="2"/>
+    </g>
+  </symbol>
+  <!-- 👍 Got it: a thumbs up -->
+  <symbol id="icon-got-it" viewBox="0 0 32 32">
+    <g filter="url(#ink-edge)" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12.6 14.4 L16.6 5.6 C18.6 4.8 20.8 6 20.2 8.8 L19.2 13.2 L26 13.2 C28.2 13.4 28.8 15.4 28.2 17.2 L26.2 25.4 C25.6 27.2 24.4 28 22.4 28 L12.6 28" stroke-width="2.4"/>
+      <path d="M5 14.4 H10.4 V28 H5" stroke-width="2.6"/>
+    </g>
+  </symbol>
+  <!-- ❓ Confused: a question mark in one stroke and a dot -->
+  <symbol id="icon-confused" viewBox="0 0 32 32">
+    <g filter="url(#ink-edge)">
+      <path d="M9.6 11 C9.4 4.4 22.6 3.6 22.4 10.6 C22.2 15.6 16 15.6 16.2 21" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="16.2" cy="27" r="2.3" fill="currentColor"/>
+    </g>
+  </symbol>
+  <!-- ✉ Send the code: an envelope -->
+  <symbol id="icon-letter" viewBox="0 0 32 32">
+    <g filter="url(#ink-edge)" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4.2 8.6 H27.6 V24.6 H4.4 Z" stroke-width="2.4"/>
+      <path d="M5 9.8 L16 18 L27 9.6" stroke-width="2"/>
+    </g>
+  </symbol>
+  <!-- 📘 Techniques course: an open book -->
+  <symbol id="icon-book" viewBox="0 0 32 32">
+    <g filter="url(#ink-edge)" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M16 9.4 C12.2 6.4 7.4 6.2 3 7.8 V25 C7.4 23.6 12.2 23.8 16 26.4 C19.8 23.8 24.6 23.6 29 25 V7.8 C24.6 6.2 19.8 6.4 16 9.4 V26" stroke-width="2.4"/>
+      <path d="M6.6 12 C8.6 11.6 10.6 11.8 12.4 12.6 M6.6 16 C8.6 15.6 10.6 15.8 12.4 16.6 M19.6 12.6 C21.4 11.8 23.4 11.6 25.4 12" stroke-width="1.3"/>
+    </g>
+  </symbol>
+  <!-- 📜 Rules of Go: a hanging scroll with three lines of writing -->
+  <symbol id="icon-scroll" viewBox="0 0 32 32">
+    <g filter="url(#ink-edge)" fill="none" stroke="currentColor" stroke-linecap="round">
+      <path d="M5.6 5.6 H26.4" stroke-width="3.6"/>
+      <path d="M7.6 26.6 H24.4" stroke-width="3.6"/>
+      <path d="M9 6 V26 M23 6 V26" stroke-width="1.8"/>
+      <path d="M19.2 10 V22 M16 10 V19.6 M12.8 10 V16.4" stroke-width="1.6"/>
+    </g>
+  </symbol>
+  <!-- 🌱 I'm new to Go: a sprout, two leaves on a stem -->
+  <symbol id="icon-sprout" viewBox="0 0 32 32">
+    <g filter="url(#ink-edge)" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M16 27.6 C16 22 15.8 18 16.2 13.8" fill="none" stroke="currentColor" stroke-width="2.6"/>
+      <path d="M15.8 17.4 C10.4 18 5.2 14.4 4.8 8.4 C10.8 8.2 15 11.6 15.8 17.4 Z" fill="currentColor"/>
+      <path d="M16.2 14.4 C17.4 8.4 22 5 28 5.6 C27.4 11.6 22.4 15.2 16.2 14.4 Z" fill="currentColor"/>
+      <path d="M7.4 28.4 C12.6 27.2 19.6 27.2 25 28.4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    </g>
+  </symbol>
+</svg>
+
+<main>
+  <h1>Ink icons</h1>
+  <p class="lead">Thirteen icons drawn as brush strokes, replacing the emoji in buttons and headings. Each one takes the colour of the text around it, so it changes with the theme.</p>
+
+  <section class="part">
+    <h2>1. Each emoji and the icon that replaces it</h2>
+    <p>Pet foods, coins and the ✓ ✗ ✕ ➤ ∞ marks stay as they are.</p>
+    <div id="pairs" class="pairs"></div>
+  </section>
+
+  <section class="part">
+    <h2>2. In place, in every theme</h2>
+    <p>Mock-ups of the real buttons: Speed mode, Joseki, a lesson, Settings, Learn more, time controls and Play a friend. The bamboo one is in Chinese.</p>
+    <div id="themes" class="themes"></div>
+  </section>
+
+  <section class="part">
+    <h2>3. Small sizes</h2>
+    <p>Buttons show them at about 18 to 20 px; they must stay clear at 16 px.</p>
+    <div id="sizes" class="sizes"></div>
+  </section>
+
+  <section class="part">
+    <h2>4. On a phone</h2>
+    <p>375 px wide, the ink theme.</p>
+    <div class="phone" id="phone"></div>
+  </section>
+</main>
+
+<script>
+  const ICONS = [
+    ["timer", "⏱", "Speed mode, Regular time"],
+    ["blitz", "⚡", "Blitz time"],
+    ["slow", "🐢", "Slow time"],
+    ["settings", "⚙", "Settings"],
+    ["music", "♪", "Background music"],
+    ["watch", "👁", "Joseki: Watch"],
+    ["practice", "✍", "Joseki: Practice"],
+    ["got-it", "👍", "Lesson: Got it"],
+    ["confused", "❓", "Lesson: Confused"],
+    ["letter", "✉", "Play a friend: send the code"],
+    ["book", "📘", "Techniques course"],
+    ["scroll", "📜", "Rules of Go"],
+    ["sprout", "🌱", "I'm new to Go"],
+  ];
+  const icon = (name, extra = "") => `<svg class="ink-icon ${extra}" aria-hidden="true"><use href="#icon-${name}"/></svg>`;
+
+  document.getElementById("pairs").innerHTML = ICONS.map(([name, emoji, use]) =>
+    `<div class="pair"><div class="faces"><span class="emoji">${emoji}</span><span class="arrow">→</span>${icon(name)}</div><small>${use}</small></div>`
+  ).join("");
+
+  const WORDS = {
+    en: { speed: "Speed mode", watch: "Watch", practice: "Practice", got: "Got it", confused: "Confused", settings: "Settings", music: "Background music",
+          tech: ["Techniques course", "Eyes, ladders, nets, snapbacks"], rules: ["Rules of Go", "All 15 rules on one page"], fresh: ["I'm new to Go", "Start the beginner course"],
+          blitz: ["Blitz", "5 minutes each"], regular: ["Regular", "15 minutes each"], slow: ["Slow", "30 minutes each"],
+          create: "Create a game", send: "Send your friend the code" },
+    zh: { speed: "快速模式", watch: "观看", practice: "练习", got: "懂了", confused: "不懂", settings: "设置", music: "背景音乐",
+          tech: ["技巧课程", "眼、征子、枷、倒扑"], rules: ["围棋规则", "15 条规则一页看完"], fresh: ["我是新手", "开始入门课程"],
+          blitz: ["快棋", "每人 5 分钟"], regular: ["普通", "每人 15 分钟"], slow: ["慢棋", "每人 30 分钟"],
+          create: "创建对局", send: "把邀请码发给朋友" },
+  };
+  function themed(theme, title, language) {
+    const w = WORDS[language];
+    const card = (name, [strong, note], extra = "") => `<div class="card">${icon(name, extra)}<strong>${strong}</strong><span>${note}</span></div>`;
+    return `<div class="themed theme-${theme}" lang="${language === "zh" ? "zh" : "en"}">
+      <h3>${title}</h3>
+      <p class="heading">${icon("timer")} ${w.speed}</p>
+      <div class="row">
+        <span class="pill on">${icon("watch")} ${w.watch}</span>
+        <span class="pill">${icon("practice")} ${w.practice}</span>
+        <span class="pill">${icon("timer")} ${w.speed}</span>
+        <span class="gear" title="${w.settings}">${icon("settings")}</span>
+      </div>
+      <div class="row">
+        <span class="pill">${icon("got-it")} ${w.got}</span>
+        <span class="pill">${icon("confused")} ${w.confused}</span>
+        <span class="pill">${icon("music")} ${w.music}</span>
+      </div>
+      <div class="cards">${card("book", w.tech)}${card("scroll", w.rules)}${card("sprout", w.fresh)}</div>
+      <div class="cards">${card("blitz", w.blitz, "big")}${card("timer", w.regular, "big")}${card("slow", w.slow, "big")}</div>
+      <div class="steps"><span>＋ ${w.create}</span><span>${icon("letter")} ${w.send}</span></div>
+    </div>`;
+  }
+  document.getElementById("themes").innerHTML = [
+    themed("ink", "Ink (default)", "en"), themed("wood", "Wood", "en"),
+    themed("bamboo", "Bamboo · 中文", "zh"), themed("night", "Night", "en"),
+  ].join("");
+  document.getElementById("phone").innerHTML = themed("ink", "Ink, on a phone", "en");
+
+  document.getElementById("sizes").innerHTML = [16, 20, 24, 32].map((size) =>
+    `<div style="font-size:${size}px">${ICONS.map(([name]) => icon(name)).join("")}<small style="font-size:12px;color:#6f675d">${size}px</small></div>`
+  ).join("");
+</script>
+</body>
+</html>

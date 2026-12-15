@@ -1,0 +1,2609 @@
+{
+ "star_low_approach_knight": {
+  "moves": [
+   {
+    "move": "Q16",
+    "alternatives": [
+     "R16",
+     "Q17",
+     "R17",
+     "P16",
+     "Q15"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "R14",
+    "alternatives": [
+     "R17",
+     "O17",
+     "R13",
+     "Q13",
+     "R16"
+    ],
+    "loss": 0.1
+   },
+   {
+    "move": "O17",
+    "alternatives": [
+     "O16",
+     "R15",
+     "R12",
+     "N17",
+     "Q12"
+    ],
+    "loss": 0.3
+   },
+   {
+    "move": "R11",
+    "alternatives": [
+     "R16",
+     "S16",
+     "P14",
+     "Q10",
+     "N16",
+     "P16"
+    ],
+    "loss": 0.5
+   }
+  ]
+ },
+ "komoku_low_approach": {
+  "moves": [
+   {
+    "move": "R16",
+    "alternatives": [
+     "Q16",
+     "Q17",
+     "R17",
+     "P16",
+     "Q15"
+    ],
+    "loss": 0.2
+   },
+   {
+    "move": "P17",
+    "alternatives": [
+     "P16",
+     "Q16",
+     "O16",
+     "O17",
+     "Q10"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "Q15",
+    "alternatives": [
+     "Q17",
+     "N16",
+     "Q14",
+     "N17",
+     "M16"
+    ],
+    "loss": 0.0
+   }
+  ]
+ },
+ "star_three_three": {
+  "moves": [
+   {
+    "move": "Q16",
+    "alternatives": [
+     "R16",
+     "Q17",
+     "R17",
+     "P16",
+     "Q15"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "R17",
+    "alternatives": [
+     "R14",
+     "O17",
+     "R13",
+     "Q13",
+     "R16"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "R16",
+    "alternatives": [
+     "Q17",
+     "R15",
+     "P17"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "Q17",
+    "alternatives": [],
+    "loss": 0.0
+   },
+   {
+    "move": "P16",
+    "alternatives": [
+     "P17",
+     "O17",
+     "O16",
+     "S17"
+    ],
+    "loss": 0.2
+   },
+   {
+    "move": "O18",
+    "alternatives": [
+     "P17",
+     "O17"
+    ],
+    "loss": 0.0
+   }
+  ]
+ },
+ "three_three_shoulder": {
+  "moves": [
+   {
+    "move": "R17",
+    "alternatives": [
+     "Q16",
+     "R16",
+     "Q17",
+     "P16",
+     "Q15"
+    ],
+    "loss": 0.4
+   },
+   {
+    "move": "Q16",
+    "alternatives": [
+     "R14",
+     "Q14",
+     "R15",
+     "R13",
+     "O17"
+    ],
+    "loss": 0.2
+   },
+   {
+    "move": "Q17",
+    "alternatives": [
+     "R16"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "P16",
+    "alternatives": [
+     "O16",
+     "O15",
+     "Q10",
+     "N15",
+     "Q11"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "P17",
+    "alternatives": [
+     "R16",
+     "S15",
+     "O17",
+     "O18",
+     "N16"
+    ],
+    "loss": 0.1
+   },
+   {
+    "move": "O16",
+    "alternatives": [
+     "N16",
+     "M15",
+     "O17",
+     "R16",
+     "N15"
+    ],
+    "loss": 0.0
+   }
+  ]
+ },
+ "komoku_attach": {
+  "moves": [
+   {
+    "move": "R16",
+    "alternatives": [
+     "Q16",
+     "Q17",
+     "R17",
+     "P16",
+     "Q15"
+    ],
+    "loss": 0.2
+   },
+   {
+    "move": "P17",
+    "alternatives": [
+     "P16",
+     "Q16",
+     "O16",
+     "O17",
+     "Q10"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "Q17",
+    "alternatives": [
+     "Q15",
+     "N16",
+     "Q14",
+     "N17",
+     "M16"
+    ],
+    "loss": 0.3
+   },
+   {
+    "move": "P16",
+    "alternatives": [
+     "Q15",
+     "Q16",
+     "O16",
+     "Q18",
+     "P18"
+    ],
+    "loss": 0.1
+   },
+   {
+    "move": "R14",
+    "alternatives": [
+     "Q14",
+     "Q15",
+     "R13",
+     "Q13",
+     "Q18"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "L16",
+    "alternatives": [
+     "L17",
+     "P13",
+     "Q15",
+     "K16",
+     "K17"
+    ],
+    "loss": 0.1
+   }
+  ]
+ },
+ "star_low_approach_attach": {
+  "moves": [
+   {
+    "move": "Q16",
+    "alternatives": [
+     "R16",
+     "Q17",
+     "R17",
+     "P16",
+     "Q15"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "R14",
+    "alternatives": [
+     "R17",
+     "O17",
+     "R13",
+     "Q13",
+     "R16"
+    ],
+    "loss": 0.1
+   },
+   {
+    "move": "R15",
+    "alternatives": [
+     "O16",
+     "O17",
+     "R12",
+     "N17",
+     "Q12"
+    ],
+    "loss": 0.2
+   },
+   {
+    "move": "Q14",
+    "alternatives": [
+     "Q13",
+     "S14",
+     "R17",
+     "S13"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "O16",
+    "alternatives": [
+     "O17",
+     "N17",
+     "N16",
+     "M16"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "Q10",
+    "alternatives": [
+     "R10",
+     "Q11",
+     "M17",
+     "O14",
+     "N13"
+    ],
+    "loss": 0.0
+   }
+  ]
+ },
+ "komoku_high_approach": {
+  "moves": [
+   {
+    "move": "R16",
+    "alternatives": [
+     "Q16",
+     "Q17",
+     "R17",
+     "P16",
+     "Q15"
+    ],
+    "loss": 0.2
+   },
+   {
+    "move": "P16",
+    "alternatives": [
+     "P17",
+     "Q16",
+     "O16",
+     "O17",
+     "Q10"
+    ],
+    "loss": 0.1
+   },
+   {
+    "move": "P17",
+    "alternatives": [
+     "Q17",
+     "R14",
+     "M17",
+     "N17",
+     "M16"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "O17",
+    "alternatives": [
+     "Q16",
+     "O16"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "Q17",
+    "alternatives": [
+     "P18"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "O16",
+    "alternatives": [
+     "N16"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "Q14",
+    "alternatives": [
+     "R14",
+     "R13",
+     "Q15",
+     "K17",
+     "K16"
+    ],
+    "loss": 0.1
+   },
+   {
+    "move": "K16",
+    "alternatives": [
+     "R12",
+     "K17",
+     "R15",
+     "P13",
+     "Q12"
+    ],
+    "loss": 0.5
+   }
+  ]
+ },
+ "star_low_approach_jump": {
+  "moves": [
+   {
+    "move": "Q16",
+    "alternatives": [
+     "R16",
+     "Q17",
+     "R17",
+     "P16",
+     "Q15"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "R14",
+    "alternatives": [
+     "R17",
+     "O17",
+     "R13",
+     "Q13",
+     "R16"
+    ],
+    "loss": 0.1
+   },
+   {
+    "move": "O16",
+    "alternatives": [
+     "R15",
+     "O17",
+     "R12",
+     "N17",
+     "Q12"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "P15",
+    "alternatives": [
+     "M17",
+     "R16",
+     "Q10",
+     "S16"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "P16",
+    "alternatives": [
+     "R15",
+     "O15",
+     "R17",
+     "R16",
+     "N17"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "S16",
+    "alternatives": [
+     "Q10",
+     "Q11",
+     "R10"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "R17",
+    "alternatives": [
+     "L16",
+     "S12",
+     "P13",
+     "K16",
+     "Q14"
+    ],
+    "loss": 0.2
+   },
+   {
+    "move": "R11",
+    "alternatives": [
+     "Q11",
+     "P13",
+     "Q10",
+     "Q12",
+     "R12"
+    ],
+    "loss": 0.1
+   }
+  ]
+ },
+ "star_two_space_high_pincer": {
+  "moves": [
+   {
+    "move": "Q16",
+    "alternatives": [
+     "R16",
+     "Q17",
+     "R17",
+     "P16",
+     "Q15"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "R14",
+    "alternatives": [
+     "R17",
+     "O17",
+     "R13",
+     "Q13",
+     "R16"
+    ],
+    "loss": 0.1
+   },
+   {
+    "move": "Q11",
+    "alternatives": [
+     "O16",
+     "R15",
+     "O17",
+     "R12",
+     "N17",
+     "Q12"
+    ],
+    "loss": 0.5
+   },
+   {
+    "move": "R17",
+    "alternatives": [
+     "O17",
+     "O16",
+     "N16",
+     "P14",
+     "O13"
+    ],
+    "loss": 0.2
+   },
+   {
+    "move": "R16",
+    "alternatives": [
+     "Q17",
+     "Q14",
+     "R13"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "Q17",
+    "alternatives": [
+     "S16",
+     "S17"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "P16",
+    "alternatives": [
+     "S17",
+     "P17",
+     "P15",
+     "S16"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "S16",
+    "alternatives": [
+     "O18",
+     "P17",
+     "S17"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "S15",
+    "alternatives": [
+     "L16",
+     "K16",
+     "L17"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "S17",
+    "alternatives": [],
+    "loss": 0.0
+   },
+   {
+    "move": "R15",
+    "alternatives": [
+     "S14",
+     "Q14",
+     "R13",
+     "L10",
+     "K16"
+    ],
+    "loss": 0.1
+   },
+   {
+    "move": "O17",
+    "alternatives": [
+     "O18"
+    ],
+    "loss": 0.0
+   }
+  ]
+ },
+ "star_three_three_top": {
+  "moves": [
+   {
+    "move": "Q16",
+    "alternatives": [
+     "R16",
+     "Q17",
+     "R17",
+     "P16",
+     "Q15"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "R17",
+    "alternatives": [
+     "R14",
+     "O17",
+     "R13",
+     "Q13",
+     "R16"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "Q17",
+    "alternatives": [
+     "R16",
+     "R15",
+     "P17",
+     "K16"
+    ],
+    "loss": 0.2
+   },
+   {
+    "move": "R16",
+    "alternatives": [],
+    "loss": 0.0
+   },
+   {
+    "move": "Q15",
+    "alternatives": [
+     "R14",
+     "R15",
+     "Q14",
+     "R18",
+     "P14"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "S14",
+    "alternatives": [
+     "R14",
+     "R15"
+    ],
+    "loss": 0.0
+   }
+  ]
+ },
+ "star_high_approach_knight": {
+  "moves": [
+   {
+    "move": "Q16",
+    "alternatives": [
+     "R16",
+     "Q17",
+     "R17",
+     "P16",
+     "Q15"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "Q14",
+    "alternatives": [
+     "R17",
+     "R14",
+     "O17",
+     "R13",
+     "Q13",
+     "R16"
+    ],
+    "loss": 0.9
+   },
+   {
+    "move": "O17",
+    "alternatives": [
+     "O16",
+     "R12",
+     "N17",
+     "N16",
+     "R14"
+    ],
+    "loss": 0.7
+   }
+  ]
+ },
+ "komoku_one_space_high_pincer": {
+  "moves": [
+   {
+    "move": "R16",
+    "alternatives": [
+     "Q16",
+     "Q17",
+     "R17",
+     "P16",
+     "Q15"
+    ],
+    "loss": 0.2
+   },
+   {
+    "move": "P17",
+    "alternatives": [
+     "P16",
+     "Q16",
+     "O16",
+     "O17",
+     "Q10"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "N16",
+    "alternatives": [
+     "Q15",
+     "Q17",
+     "Q14",
+     "N17",
+     "M16"
+    ],
+    "loss": 0.2
+   },
+   {
+    "move": "P15",
+    "alternatives": [
+     "O15",
+     "O16",
+     "Q15",
+     "Q16",
+     "N17"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "Q14",
+    "alternatives": [
+     "R13",
+     "R14",
+     "Q17",
+     "Q13"
+    ],
+    "loss": 0.0
+   }
+  ]
+ },
+ "mokuhazushi_approach": {
+  "moves": [
+   {
+    "move": "P17",
+    "alternatives": [
+     "Q16",
+     "R16",
+     "Q17",
+     "R17",
+     "P16",
+     "Q15"
+    ],
+    "loss": 1.0
+   },
+   {
+    "move": "R16",
+    "alternatives": [
+     "R17",
+     "Q16",
+     "Q15"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "Q15",
+    "alternatives": [
+     "Q14",
+     "Q13",
+     "L16",
+     "K16",
+     "L17"
+    ],
+    "loss": 0.3
+   },
+   {
+    "move": "R15",
+    "alternatives": [
+     "Q17",
+     "S14",
+     "R14",
+     "S13",
+     "Q16"
+    ],
+    "loss": 0.2
+   },
+   {
+    "move": "Q14",
+    "alternatives": [
+     "Q13",
+     "Q16",
+     "P13",
+     "L16",
+     "R14"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "R13",
+    "alternatives": [
+     "S13",
+     "R14",
+     "S12",
+     "Q18"
+    ],
+    "loss": 0.0
+   }
+  ]
+ },
+ "komoku_diagonal_extension": {
+  "moves": [
+   {
+    "move": "R16",
+    "alternatives": [
+     "Q16",
+     "Q17",
+     "R17",
+     "P16",
+     "Q15"
+    ],
+    "loss": 0.2
+   },
+   {
+    "move": "P17",
+    "alternatives": [
+     "P16",
+     "Q16",
+     "O16",
+     "O17",
+     "Q10"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "Q15",
+    "alternatives": [
+     "Q17",
+     "N16",
+     "Q14",
+     "N17",
+     "M16"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "L17",
+    "alternatives": [
+     "M16",
+     "O16",
+     "M17",
+     "N16",
+     "R12",
+     "R11"
+    ],
+    "loss": 0.5
+   }
+  ]
+ },
+ "komoku_knight_extension": {
+  "moves": [
+   {
+    "move": "R16",
+    "alternatives": [
+     "Q16",
+     "Q17",
+     "R17",
+     "P16",
+     "Q15"
+    ],
+    "loss": 0.2
+   },
+   {
+    "move": "P17",
+    "alternatives": [
+     "P16",
+     "Q16",
+     "O16",
+     "O17",
+     "Q10"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "Q14",
+    "alternatives": [
+     "Q15",
+     "Q17",
+     "N16",
+     "N17",
+     "M16"
+    ],
+    "loss": 0.2
+   },
+   {
+    "move": "L17",
+    "alternatives": [
+     "R12",
+     "M16",
+     "P12",
+     "L16",
+     "P13",
+     "R17"
+    ],
+    "loss": 0.4
+   }
+  ]
+ },
+ "star_high_approach_jump": {
+  "moves": [
+   {
+    "move": "Q16",
+    "alternatives": [
+     "R16",
+     "Q17",
+     "R17",
+     "P16",
+     "Q15"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "O16",
+    "alternatives": [
+     "R17",
+     "R14",
+     "O17",
+     "R13",
+     "Q13",
+     "R16"
+    ],
+    "loss": 1.2
+   },
+   {
+    "move": "Q14",
+    "alternatives": [
+     "R14",
+     "M17",
+     "Q13",
+     "O17",
+     "R13"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "Q17",
+    "alternatives": [
+     "R12",
+     "L16",
+     "M16",
+     "L17",
+     "K17"
+    ],
+    "loss": 0.5
+   },
+   {
+    "move": "R17",
+    "alternatives": [],
+    "loss": 0.0
+   },
+   {
+    "move": "P17",
+    "alternatives": [
+     "Q18",
+     "R18"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "R18",
+    "alternatives": [],
+    "loss": 0.0
+   }
+  ]
+ },
+ "three_three_high_approach": {
+  "moves": [
+   {
+    "move": "R17",
+    "alternatives": [
+     "Q16",
+     "R16",
+     "Q17",
+     "P16",
+     "Q15"
+    ],
+    "loss": 0.4
+   },
+   {
+    "move": "P16",
+    "alternatives": [
+     "Q16",
+     "R14",
+     "Q14",
+     "R15",
+     "R13",
+     "O17"
+    ],
+    "loss": 0.7
+   },
+   {
+    "move": "Q15",
+    "alternatives": [
+     "Q16",
+     "R14"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "P15",
+    "alternatives": [
+     "Q17",
+     "O14",
+     "R12",
+     "N16",
+     "L16",
+     "R13"
+    ],
+    "loss": 0.5
+   },
+   {
+    "move": "Q14",
+    "alternatives": [],
+    "loss": 0.0
+   },
+   {
+    "move": "P14",
+    "alternatives": [
+     "O13",
+     "Q17",
+     "L16",
+     "Q18",
+     "L17"
+    ],
+    "loss": 0.4
+   },
+   {
+    "move": "Q13",
+    "alternatives": [],
+    "loss": 0.0
+   },
+   {
+    "move": "Q17",
+    "alternatives": [
+     "P13",
+     "Q18",
+     "O12",
+     "K16",
+     "L16"
+    ],
+    "loss": 0.5
+   },
+   {
+    "move": "R18",
+    "alternatives": [
+     "Q16",
+     "Q18"
+    ],
+    "loss": 0.4
+   },
+   {
+    "move": "K16",
+    "alternatives": [
+     "P13",
+     "O12",
+     "L16",
+     "K17",
+     "L17"
+    ],
+    "loss": 1.0
+   }
+  ]
+ },
+ "star_one_space_high_pincer": {
+  "moves": [
+   {
+    "move": "Q16",
+    "alternatives": [
+     "R16",
+     "Q17",
+     "R17",
+     "P16",
+     "Q15"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "O17",
+    "alternatives": [
+     "R17",
+     "R14",
+     "R13",
+     "Q13",
+     "R16"
+    ],
+    "loss": 0.2
+   },
+   {
+    "move": "M16",
+    "alternatives": [
+     "P17",
+     "M17",
+     "R14",
+     "Q14",
+     "K17",
+     "L17"
+    ],
+    "loss": 0.5
+   },
+   {
+    "move": "O15",
+    "alternatives": [
+     "R17",
+     "N15",
+     "R14",
+     "R13",
+     "N16"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "Q14",
+    "alternatives": [
+     "Q13",
+     "R14",
+     "P17",
+     "R13",
+     "P14"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "Q18",
+    "alternatives": [
+     "R12",
+     "K16",
+     "N14",
+     "R11",
+     "K17"
+    ],
+    "loss": 0.6
+   },
+   {
+    "move": "R17",
+    "alternatives": [
+     "N17",
+     "Q11",
+     "N14",
+     "R11",
+     "Q10"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "M18",
+    "alternatives": [
+     "R12",
+     "R18",
+     "N14",
+     "Q12",
+     "Q11"
+    ],
+    "loss": 0.4
+   }
+  ]
+ },
+ "star_high_approach_attach_top": {
+  "moves": [
+   {
+    "move": "Q16",
+    "alternatives": [
+     "R16",
+     "Q17",
+     "R17",
+     "P16",
+     "Q15"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "O16",
+    "alternatives": [
+     "R17",
+     "R14",
+     "O17",
+     "R13",
+     "Q13",
+     "R16"
+    ],
+    "loss": 1.2
+   },
+   {
+    "move": "O17",
+    "alternatives": [
+     "Q14",
+     "R14",
+     "M17",
+     "Q13",
+     "R13"
+    ],
+    "loss": 0.9
+   },
+   {
+    "move": "N17",
+    "alternatives": [
+     "R16",
+     "R15",
+     "R17",
+     "N16"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "P17",
+    "alternatives": [
+     "O18",
+     "P18"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "M16",
+    "alternatives": [
+     "N16",
+     "R15",
+     "N13"
+    ],
+    "loss": 0.1
+   },
+   {
+    "move": "R14",
+    "alternatives": [
+     "L17",
+     "N15",
+     "Q14",
+     "Q13",
+     "R13"
+    ],
+    "loss": 0.1
+   }
+  ]
+ },
+ "komoku_knight_corner": {
+  "moves": [
+   {
+    "move": "R16",
+    "alternatives": [
+     "Q16",
+     "Q17",
+     "R17",
+     "P16",
+     "Q15"
+    ],
+    "loss": 0.2
+   },
+   {
+    "move": "P17",
+    "alternatives": [
+     "P16",
+     "Q16",
+     "O16",
+     "O17",
+     "Q10"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "Q14",
+    "alternatives": [
+     "Q15",
+     "Q17",
+     "N16",
+     "N17",
+     "M16"
+    ],
+    "loss": 0.2
+   },
+   {
+    "move": "R17",
+    "alternatives": [
+     "R12",
+     "M16",
+     "P12",
+     "L16",
+     "P13"
+    ],
+    "loss": 0.7
+   },
+   {
+    "move": "S17",
+    "alternatives": [],
+    "loss": 0.0
+   },
+   {
+    "move": "Q16",
+    "alternatives": [
+     "S16",
+     "R18",
+     "S18",
+     "Q18",
+     "Q17"
+    ],
+    "loss": 0.4
+   },
+   {
+    "move": "R15",
+    "alternatives": [
+     "R18"
+    ],
+    "loss": 0.3
+   },
+   {
+    "move": "R18",
+    "alternatives": [
+     "M16",
+     "L16",
+     "M17",
+     "P13",
+     "L17"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "R10",
+    "alternatives": [
+     "O16",
+     "N17",
+     "M17",
+     "Q11",
+     "Q10",
+     "M16"
+    ],
+    "loss": 0.8
+   }
+  ]
+ },
+ "komoku_knight_approach": {
+  "moves": [
+   {
+    "move": "R16",
+    "alternatives": [
+     "Q16",
+     "Q17",
+     "R17",
+     "P16",
+     "Q15"
+    ],
+    "loss": 0.2
+   },
+   {
+    "move": "P17",
+    "alternatives": [
+     "P16",
+     "Q16",
+     "O16",
+     "O17",
+     "Q10"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "Q14",
+    "alternatives": [
+     "Q15",
+     "Q17",
+     "N16",
+     "N17",
+     "M16"
+    ],
+    "loss": 0.2
+   },
+   {
+    "move": "R12",
+    "alternatives": [
+     "M16",
+     "P12",
+     "L16",
+     "P13",
+     "R17"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "Q17",
+    "alternatives": [
+     "M17",
+     "N17",
+     "O16",
+     "L17",
+     "L16"
+    ],
+    "loss": 0.1
+   },
+   {
+    "move": "P16",
+    "alternatives": [
+     "Q18",
+     "P12",
+     "O16",
+     "Q10",
+     "P13"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "R14",
+    "alternatives": [
+     "R13",
+     "S13",
+     "S14",
+     "Q12"
+    ],
+    "loss": 0.2
+   }
+  ]
+ },
+ "komoku_upper_attachment": {
+  "moves": [
+   {
+    "move": "R16",
+    "alternatives": [
+     "Q16",
+     "Q17",
+     "R17",
+     "P16",
+     "Q15"
+    ],
+    "loss": 0.2
+   },
+   {
+    "move": "P17",
+    "alternatives": [
+     "P16",
+     "Q16",
+     "O16",
+     "O17",
+     "Q10"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "P16",
+    "alternatives": [
+     "Q15",
+     "Q17",
+     "N16",
+     "Q14",
+     "N17",
+     "M16"
+    ],
+    "loss": 0.4
+   },
+   {
+    "move": "O16",
+    "alternatives": [
+     "Q16",
+     "Q17"
+    ],
+    "loss": 0.1
+   },
+   {
+    "move": "P15",
+    "alternatives": [
+     "Q17",
+     "O15",
+     "O17",
+     "Q16",
+     "Q15"
+    ],
+    "loss": 0.4
+   },
+   {
+    "move": "Q17",
+    "alternatives": [
+     "R17",
+     "Q18",
+     "O15"
+    ],
+    "loss": 0.2
+   },
+   {
+    "move": "R17",
+    "alternatives": [
+     "O15"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "L17",
+    "alternatives": [
+     "O15",
+     "R18",
+     "N17",
+     "M17",
+     "R14"
+    ],
+    "loss": 0.5
+   }
+  ]
+ },
+ "komoku_one_space_low_pincer_crawl": {
+  "moves": [
+   {
+    "move": "R16",
+    "alternatives": [
+     "Q16",
+     "Q17",
+     "R17",
+     "P16",
+     "Q15"
+    ],
+    "loss": 0.2
+   },
+   {
+    "move": "P17",
+    "alternatives": [
+     "P16",
+     "Q16",
+     "O16",
+     "O17",
+     "Q10"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "N17",
+    "alternatives": [
+     "Q15",
+     "Q17",
+     "N16",
+     "Q14",
+     "M16"
+    ],
+    "loss": 0.4
+   },
+   {
+    "move": "Q15",
+    "alternatives": [
+     "P15",
+     "P14",
+     "Q13",
+     "P13",
+     "R12"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "R15",
+    "alternatives": [
+     "Q16",
+     "Q17",
+     "S14",
+     "R14",
+     "Q18"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "Q14",
+    "alternatives": [
+     "Q13",
+     "Q16",
+     "M16",
+     "N16",
+     "M17"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "R13",
+    "alternatives": [
+     "S13",
+     "R14",
+     "S12",
+     "Q17"
+    ],
+    "loss": 0.1
+   }
+  ]
+ },
+ "komoku_high_approach_outside": {
+  "moves": [
+   {
+    "move": "R16",
+    "alternatives": [
+     "Q16",
+     "Q17",
+     "R17",
+     "P16",
+     "Q15"
+    ],
+    "loss": 0.2
+   },
+   {
+    "move": "P16",
+    "alternatives": [
+     "P17",
+     "Q16",
+     "O16",
+     "O17",
+     "Q10"
+    ],
+    "loss": 0.1
+   },
+   {
+    "move": "P15",
+    "alternatives": [
+     "P17",
+     "Q17",
+     "R14",
+     "M17",
+     "N17",
+     "M16"
+    ],
+    "loss": 0.3
+   },
+   {
+    "move": "O15",
+    "alternatives": [
+     "R17",
+     "Q16",
+     "O16",
+     "N16",
+     "M17"
+    ],
+    "loss": 0.4
+   },
+   {
+    "move": "Q15",
+    "alternatives": [
+     "P14"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "N16",
+    "alternatives": [
+     "R17",
+     "O16",
+     "Q17",
+     "P18",
+     "O14"
+    ],
+    "loss": 0.2
+   }
+  ]
+ },
+ "komoku_high_approach_low_extension": {
+  "moves": [
+   {
+    "move": "R16",
+    "alternatives": [
+     "Q16",
+     "Q17",
+     "R17",
+     "P16",
+     "Q15"
+    ],
+    "loss": 0.2
+   },
+   {
+    "move": "P16",
+    "alternatives": [
+     "P17",
+     "Q16",
+     "O16",
+     "O17",
+     "Q10"
+    ],
+    "loss": 0.1
+   },
+   {
+    "move": "R14",
+    "alternatives": [
+     "P17",
+     "Q17",
+     "M17",
+     "N17",
+     "M16"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "R17",
+    "alternatives": [
+     "Q15",
+     "M16",
+     "L16",
+     "Q17",
+     "Q13"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "S17",
+    "alternatives": [
+     "Q17",
+     "N17"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "Q17",
+    "alternatives": [
+     "L16"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "S18",
+    "alternatives": [
+     "N17",
+     "M17",
+     "L17",
+     "M16",
+     "L16"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "L17",
+    "alternatives": [
+     "M17",
+     "M16",
+     "L16",
+     "P14",
+     "S15"
+    ],
+    "loss": 0.0
+   }
+  ]
+ },
+ "komoku_high_approach_knight": {
+  "moves": [
+   {
+    "move": "R16",
+    "alternatives": [
+     "Q16",
+     "Q17",
+     "R17",
+     "P16",
+     "Q15"
+    ],
+    "loss": 0.2
+   },
+   {
+    "move": "P16",
+    "alternatives": [
+     "P17",
+     "Q16",
+     "O16",
+     "O17",
+     "Q10"
+    ],
+    "loss": 0.1
+   },
+   {
+    "move": "Q14",
+    "alternatives": [
+     "P17",
+     "Q17",
+     "R14",
+     "M17",
+     "N17",
+     "M16"
+    ],
+    "loss": 0.2
+   },
+   {
+    "move": "R17",
+    "alternatives": [
+     "R12",
+     "M16",
+     "M17",
+     "P12",
+     "L16"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "S17",
+    "alternatives": [
+     "N17",
+     "Q17",
+     "M17",
+     "O15",
+     "N16"
+    ],
+    "loss": 0.4
+   },
+   {
+    "move": "Q17",
+    "alternatives": [],
+    "loss": 0.0
+   },
+   {
+    "move": "S15",
+    "alternatives": [
+     "N17",
+     "M17",
+     "S18",
+     "M16",
+     "O15"
+    ],
+    "loss": 0.3
+   },
+   {
+    "move": "M17",
+    "alternatives": [
+     "P14",
+     "M16",
+     "L17",
+     "L16",
+     "P12"
+    ],
+    "loss": 0.0
+   }
+  ]
+ },
+ "star_two_space_low_pincer_three_three": {
+  "moves": [
+   {
+    "move": "Q16",
+    "alternatives": [
+     "R16",
+     "Q17",
+     "R17",
+     "P16",
+     "Q15"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "O17",
+    "alternatives": [
+     "R17",
+     "R14",
+     "R13",
+     "Q13",
+     "R16"
+    ],
+    "loss": 0.2
+   },
+   {
+    "move": "L17",
+    "alternatives": [
+     "P17",
+     "M17",
+     "R14",
+     "Q14",
+     "K17"
+    ],
+    "loss": 0.6
+   },
+   {
+    "move": "R17",
+    "alternatives": [
+     "R14",
+     "Q14",
+     "Q13",
+     "R13",
+     "O15"
+    ],
+    "loss": 0.2
+   },
+   {
+    "move": "Q17",
+    "alternatives": [
+     "O16",
+     "R16",
+     "N17",
+     "P18"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "R16",
+    "alternatives": [
+     "Q18",
+     "R18"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "Q15",
+    "alternatives": [
+     "R18",
+     "R15",
+     "P15",
+     "P18"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "Q18",
+    "alternatives": [
+     "S14",
+     "R15",
+     "R18",
+     "R14"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "P18",
+    "alternatives": [],
+    "loss": 0.0
+   },
+   {
+    "move": "R18",
+    "alternatives": [],
+    "loss": 0.0
+   },
+   {
+    "move": "P17",
+    "alternatives": [
+     "O18",
+     "O16",
+     "K11"
+    ],
+    "loss": 0.2
+   },
+   {
+    "move": "R14",
+    "alternatives": [
+     "S14"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "O16",
+    "alternatives": [
+     "M14",
+     "L15",
+     "L14",
+     "M15",
+     "P13",
+     "M13"
+    ],
+    "loss": 0.7
+   }
+  ]
+ },
+ "komoku_push_and_cut": {
+  "moves": [
+   {
+    "move": "R16",
+    "alternatives": [
+     "Q16",
+     "Q17",
+     "R17",
+     "P16",
+     "Q15"
+    ],
+    "loss": 0.2
+   },
+   {
+    "move": "P17",
+    "alternatives": [
+     "P16",
+     "Q16",
+     "O16",
+     "O17",
+     "Q10"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "N17",
+    "alternatives": [
+     "Q15",
+     "Q17",
+     "N16",
+     "Q14",
+     "M16"
+    ],
+    "loss": 0.4
+   },
+   {
+    "move": "Q15",
+    "alternatives": [
+     "P15",
+     "P14",
+     "Q13",
+     "P13",
+     "R12"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "Q16",
+    "alternatives": [
+     "R15",
+     "Q17",
+     "S14",
+     "R14",
+     "Q18"
+    ],
+    "loss": 0.2
+   },
+   {
+    "move": "P16",
+    "alternatives": [],
+    "loss": 0.0
+   },
+   {
+    "move": "P15",
+    "alternatives": [
+     "Q18",
+     "R15"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "O15",
+    "alternatives": [
+     "R15",
+     "N16",
+     "Q14",
+     "R18"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "P14",
+    "alternatives": [],
+    "loss": 0.0
+   },
+   {
+    "move": "N16",
+    "alternatives": [],
+    "loss": 0.0
+   },
+   {
+    "move": "Q13",
+    "alternatives": [
+     "R14",
+     "P12",
+     "R13",
+     "Q14",
+     "Q11"
+    ],
+    "loss": 0.3
+   },
+   {
+    "move": "L16",
+    "alternatives": [
+     "O14",
+     "R11",
+     "K16",
+     "R12",
+     "L17"
+    ],
+    "loss": 0.0
+   }
+  ]
+ },
+ "small_avalanche": {
+  "moves": [
+   {
+    "move": "Q17",
+    "alternatives": [
+     "Q16",
+     "R16",
+     "R17",
+     "P16",
+     "Q15"
+    ],
+    "loss": 0.2
+   },
+   {
+    "move": "Q15",
+    "alternatives": [
+     "R15",
+     "Q14",
+     "R14",
+     "Q16",
+     "R16"
+    ],
+    "loss": 0.1
+   },
+   {
+    "move": "R15",
+    "alternatives": [
+     "R16",
+     "R13",
+     "Q12",
+     "P15",
+     "O17"
+    ],
+    "loss": 0.1
+   },
+   {
+    "move": "Q16",
+    "alternatives": [
+     "R14",
+     "Q14",
+     "Q13",
+     "O17",
+     "R16"
+    ],
+    "loss": 1.1
+   },
+   {
+    "move": "R16",
+    "alternatives": [],
+    "loss": 0.0
+   },
+   {
+    "move": "P17",
+    "alternatives": [],
+    "loss": 0.0
+   },
+   {
+    "move": "Q14",
+    "alternatives": [
+     "R14",
+     "R17",
+     "Q18",
+     "P18"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "R17",
+    "alternatives": [],
+    "loss": 0.0
+   },
+   {
+    "move": "Q18",
+    "alternatives": [],
+    "loss": 0.0
+   },
+   {
+    "move": "S17",
+    "alternatives": [],
+    "loss": 0.0
+   },
+   {
+    "move": "P18",
+    "alternatives": [],
+    "loss": 0.0
+   },
+   {
+    "move": "O16",
+    "alternatives": [
+     "O17"
+    ],
+    "loss": 1.1
+   },
+   {
+    "move": "O17",
+    "alternatives": [
+     "O15",
+     "S16",
+     "P14",
+     "N16",
+     "R13"
+    ],
+    "loss": 1.7
+   },
+   {
+    "move": "R14",
+    "alternatives": [],
+    "loss": 0.0
+   },
+   {
+    "move": "P16",
+    "alternatives": [
+     "R13",
+     "S14",
+     "O15",
+     "N16",
+     "Q13"
+    ],
+    "loss": 1.2
+   },
+   {
+    "move": "P15",
+    "alternatives": [],
+    "loss": 0.0
+   },
+   {
+    "move": "O15",
+    "alternatives": [
+     "N16",
+     "R13"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "P14",
+    "alternatives": [],
+    "loss": 0.0
+   },
+   {
+    "move": "N16",
+    "alternatives": [
+     "O14",
+     "Q13"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "Q13",
+    "alternatives": [
+     "O14"
+    ],
+    "loss": 0.0
+   }
+  ]
+ },
+ "large_avalanche": {
+  "moves": [
+   {
+    "move": "Q17",
+    "alternatives": [
+     "Q16",
+     "R16",
+     "R17",
+     "P16",
+     "Q15"
+    ],
+    "loss": 0.2
+   },
+   {
+    "move": "Q15",
+    "alternatives": [
+     "R15",
+     "Q14",
+     "R14",
+     "Q16",
+     "R16"
+    ],
+    "loss": 0.1
+   },
+   {
+    "move": "R15",
+    "alternatives": [
+     "R16",
+     "R13",
+     "Q12",
+     "P15",
+     "O17"
+    ],
+    "loss": 0.1
+   },
+   {
+    "move": "Q16",
+    "alternatives": [
+     "R14",
+     "Q14",
+     "Q13",
+     "O17",
+     "R16"
+    ],
+    "loss": 1.1
+   },
+   {
+    "move": "R16",
+    "alternatives": [],
+    "loss": 0.0
+   },
+   {
+    "move": "P17",
+    "alternatives": [],
+    "loss": 0.0
+   },
+   {
+    "move": "R14",
+    "alternatives": [
+     "R17",
+     "Q14",
+     "Q18",
+     "P18",
+     "R18"
+    ],
+    "loss": 0.3
+   },
+   {
+    "move": "Q14",
+    "alternatives": [
+     "Q18"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "Q13",
+    "alternatives": [
+     "Q18",
+     "P18"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "R17",
+    "alternatives": [
+     "P13"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "Q18",
+    "alternatives": [],
+    "loss": 0.0
+   },
+   {
+    "move": "S17",
+    "alternatives": [
+     "R13"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "R18",
+    "alternatives": [
+     "P18",
+     "S18",
+     "P16",
+     "P14"
+    ],
+    "loss": 0.9
+   },
+   {
+    "move": "R13",
+    "alternatives": [],
+    "loss": 0.0
+   },
+   {
+    "move": "R12",
+    "alternatives": [
+     "S13",
+     "S16"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "S18",
+    "alternatives": [
+     "S13"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "P18",
+    "alternatives": [
+     "S13",
+     "P14",
+     "P16",
+     "P13"
+    ],
+    "loss": 1.1
+   },
+   {
+    "move": "S13",
+    "alternatives": [],
+    "loss": 0.0
+   },
+   {
+    "move": "S14",
+    "alternatives": [],
+    "loss": 0.0
+   },
+   {
+    "move": "S12",
+    "alternatives": [
+     "O17"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "S16",
+    "alternatives": [],
+    "loss": 0.0
+   },
+   {
+    "move": "R11",
+    "alternatives": [
+     "O17",
+     "T15"
+    ],
+    "loss": 0.5
+   },
+   {
+    "move": "P13",
+    "alternatives": [],
+    "loss": 0.0
+   },
+   {
+    "move": "O15",
+    "alternatives": [
+     "O14",
+     "O17",
+     "O16",
+     "P16"
+    ],
+    "loss": 1.1
+   },
+   {
+    "move": "O17",
+    "alternatives": [],
+    "loss": 0.0
+   }
+  ]
+ },
+ "flying_dagger": {
+  "moves": [
+   {
+    "move": "Q16",
+    "alternatives": [
+     "R16",
+     "Q17",
+     "R17",
+     "P16",
+     "Q15"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "R17",
+    "alternatives": [
+     "R14",
+     "O17",
+     "R13",
+     "Q13",
+     "R16"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "Q17",
+    "alternatives": [
+     "R16",
+     "R15",
+     "P17",
+     "K16"
+    ],
+    "loss": 0.2
+   },
+   {
+    "move": "R16",
+    "alternatives": [],
+    "loss": 0.0
+   },
+   {
+    "move": "R14",
+    "alternatives": [
+     "Q15",
+     "R15",
+     "Q14",
+     "R18",
+     "P14"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "S14",
+    "alternatives": [
+     "R15",
+     "Q18"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "S13",
+    "alternatives": [
+     "R13",
+     "Q15",
+     "R18",
+     "R15",
+     "L16"
+    ],
+    "loss": 0.1
+   },
+   {
+    "move": "R15",
+    "alternatives": [
+     "S15",
+     "Q18",
+     "Q15",
+     "R13"
+    ],
+    "loss": 0.2
+   },
+   {
+    "move": "Q14",
+    "alternatives": [
+     "Q15"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "Q15",
+    "alternatives": [
+     "Q18"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "P15",
+    "alternatives": [],
+    "loss": 0.0
+   },
+   {
+    "move": "P16",
+    "alternatives": [
+     "P14",
+     "Q18"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "P18",
+    "alternatives": [
+     "Q18",
+     "R18"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "O16",
+    "alternatives": [
+     "P14",
+     "R18",
+     "R13",
+     "Q18"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "O15",
+    "alternatives": [
+     "N15",
+     "P14",
+     "O14",
+     "N16"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "N15",
+    "alternatives": [
+     "N16"
+    ],
+    "loss": 0.0
+   },
+   {
+    "move": "N14",
+    "alternatives": [
+     "P14",
+     "N16",
+     "P13",
+     "S15"
+    ],
+    "loss": 0.1
+   }
+  ]
+ }
+}

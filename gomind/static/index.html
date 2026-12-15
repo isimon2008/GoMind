@@ -1,0 +1,1426 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GoMind</title>
+  <!-- Add to Home Screen: an icon, and GoMind opens full screen without the browser bar. -->
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="GoMind">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#f3eee2">
+  <script>
+    // Apply the saved theme before the page is drawn, so it never flashes the wrong colors.
+    try {
+      document.documentElement.dataset.theme = localStorage.getItem("gomind.theme") || "ink";
+    } catch (error) {
+      document.documentElement.dataset.theme = "ink";
+    }
+    // The same for the layout: wide (board beside the text) or tall; "auto" follows the window width.
+    let layout = "auto";
+    try {
+      layout = localStorage.getItem("gomind.layout") || "auto";
+    } catch (error) {
+      // Without storage the layout follows the window.
+    }
+    document.documentElement.classList.toggle("wide-layout", layout === "wide" || (layout === "auto" && innerWidth >= 1000));
+    // And the text size: small, medium (the default), or large.
+    try {
+      document.documentElement.dataset.textSize = localStorage.getItem("gomind.textSize") || "medium";
+    } catch (error) {
+      document.documentElement.dataset.textSize = "medium";
+    }
+  </script>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <!-- Shading shared by every board: shiny stones and light on the wood. -->
+  <svg class="board-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id="stone-black" cx="35%" cy="30%" r="75%">
+        <stop offset="0" stop-color="#6e6e6e"/>
+        <stop offset="0.35" stop-color="#2a2a2a"/>
+        <stop offset="1" stop-color="#050505"/>
+      </radialGradient>
+      <radialGradient id="stone-white" cx="35%" cy="30%" r="80%">
+        <stop offset="0" stop-color="#ffffff"/>
+        <stop offset="0.6" stop-color="#efebe3"/>
+        <stop offset="1" stop-color="#c8c1b4"/>
+      </radialGradient>
+      <linearGradient id="board-shine" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/>
+        <stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/>
+        <stop offset="1" stop-color="#000000" stop-opacity="0.12"/>
+      </linearGradient>
+    </defs>
+  </svg>
+  <main>
+    <header class="top-bar">
+      <h1><span id="brand-seal" class="seal" aria-hidden="true"></span>GoMind <span class="subtitle" lang="zh" data-zh-only>围棋</span></h1>
+      <div class="top-actions">
+        <div class="language-switch" role="group" aria-label="Language">
+          <button id="language-zh" lang="zh" aria-pressed="false">中文</button>
+          <button id="language-en" lang="en" aria-pressed="false">EN</button>
+        </div>
+        <button id="settings-button" class="settings-button" aria-haspopup="dialog" aria-expanded="false" aria-label="Settings" data-i18n-label><svg class="ink-icon" aria-hidden="true"><use href="#icon-settings"/></svg></button>
+        <button id="pet-button" class="pet-button" hidden></button>
+      </div>
+      <div class="account-corner">
+        <button id="account-button" data-i18n>Log in / Register</button>
+        <button id="profile-button" class="profile-button" hidden aria-haspopup="dialog" aria-expanded="false">
+          <span class="profile-button-picture">
+            <span id="profile-button-avatar" class="avatar" aria-hidden="true"></span>
+            <span id="profile-button-badge" class="mini-badge" aria-hidden="true"></span>
+          </span>
+          <span class="profile-button-text">
+            <span id="profile-button-name" class="profile-button-name"></span>
+            <span id="profile-button-rank" class="profile-button-rank"></span>
+          </span>
+        </button>
+      </div>
+    </header>
+
+    <div id="settings-panel" class="profile-panel settings-panel" role="dialog" aria-labelledby="settings-title" hidden>
+      <h3 id="settings-title"><svg class="ink-icon" aria-hidden="true"><use href="#icon-settings"/></svg> <span data-i18n>Settings</span></h3>
+      <div class="settings-row">
+        <span class="settings-label" data-i18n>Theme</span>
+        <div class="theme-switch" role="group" aria-label="Theme">
+          <button data-theme-choice="ink">Ink</button>
+          <button data-theme-choice="wood">Wood</button>
+          <button data-theme-choice="night">Night</button>
+          <button data-theme-choice="bamboo">Bamboo</button>
+        </div>
+      </div>
+      <div class="settings-row">
+        <span class="settings-label" data-i18n>Layout</span>
+        <div class="theme-switch" role="group" aria-label="Layout">
+          <button data-layout-choice="auto">Auto</button>
+          <button data-layout-choice="wide">Wide</button>
+          <button data-layout-choice="tall">Tall</button>
+        </div>
+      </div>
+      <div class="settings-row">
+        <span class="settings-label" data-i18n>Text size</span>
+        <div class="theme-switch text-size-switch" role="group" aria-label="Text size">
+          <button data-text-size-choice="small">A</button>
+          <button data-text-size-choice="medium">A</button>
+          <button data-text-size-choice="large">A</button>
+        </div>
+      </div>
+      <h4 data-i18n>Sounds</h4>
+      <label class="switch-row"><input id="stone-sounds-on" type="checkbox"> <span data-i18n>Stone sounds</span></label>
+      <h4><svg class="ink-icon" aria-hidden="true"><use href="#icon-music"/></svg> <span data-i18n>Background music</span></h4>
+      <label class="switch-row"><input id="music-on" type="checkbox"> <span data-i18n>Play music</span></label>
+      <div id="music-tracks" class="music-tracks" role="radiogroup"></div>
+      <label class="volume-row"><span data-i18n>Volume</span>
+        <input id="music-volume" type="range" min="0" max="1" step="0.05"></label>
+      <p class="note" data-i18n>The music is composed live in your browser with the Chinese five-note scale.</p>
+    </div>
+
+    <div id="profile-panel" class="profile-panel" role="dialog" aria-labelledby="profile-name" hidden>
+      <div class="panel-top">
+        <div id="profile-avatar" class="avatar" aria-hidden="true"></div>
+        <div>
+          <p id="profile-name" class="profile-name"></p>
+          <p id="profile-username" class="note"></p>
+        </div>
+      </div>
+      <div class="panel-rank">
+        <div id="profile-badge"></div>
+        <div>
+          <p id="profile-rank" class="rank-name"></p>
+          <button id="change-rank-button" class="secondary small" data-i18n>Change level</button>
+        </div>
+      </div>
+      <p id="profile-encouragement" class="encouragement"></p>
+      <div class="record-buttons">
+        <button id="exercise-records-button" class="small" data-i18n>Exercise records</button>
+        <button id="game-records-button" class="small" data-i18n>Game records</button>
+      </div>
+      <div class="choices">
+        <button id="edit-profile-button" class="secondary small" data-i18n>Edit profile</button>
+        <button id="logout-button" class="secondary small" data-i18n>Log out</button>
+      </div>
+    </div>
+
+    <section id="pet-screen" hidden>
+      <nav class="screen-nav">
+        <button class="secondary small back-to-welcome" data-i18n>◀ Back</button>
+      </nav>
+      <div class="pet-layout">
+        <div class="pet-home">
+          <div class="pet-top">
+            <label class="pet-name-label"><span data-i18n>Name</span>
+              <input id="pet-name" maxlength="12" autocomplete="off"></label>
+            <span id="pet-coins" class="coins"></span>
+          </div>
+          <div id="pet-stage" class="pet-stage">
+            <p id="pet-speech" class="speech" role="status"></p>
+            <button id="pet-body" class="pet-body"></button>
+            <div id="pet-effects" class="pet-effects" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="pet-care">
+          <div class="pet-bars">
+            <label><span data-i18n>Fullness</span> <progress id="pet-fullness" max="100"></progress></label>
+            <label><span data-i18n>Mood</span> <progress id="pet-mood" max="100"></progress></label>
+          </div>
+          <div class="game-actions">
+            <button id="pet-pat-button" class="action-button" data-i18n>Pet it</button>
+            <button id="pet-ball-button" class="action-button" data-i18n>Play ball</button>
+          </div>
+          <h3 data-i18n>Food</h3>
+          <div id="food-shop" class="food-shop"></div>
+          <div class="pet-earn">
+            <span aria-hidden="true">🪙</span>
+            <p data-i18n>Earn coins by practicing: +10 for each new problem solved, +5 for each lesson step, and +20 for each finished game of 30 moves or more.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="rank-screen" hidden>
+      <nav class="screen-nav">
+        <button class="secondary small back-to-welcome" data-i18n>◀ Back</button>
+      </nav>
+      <h2 data-i18n>Choose your level</h2>
+      <p data-i18n>Pick the level you play at now. It is shown in your profile, and you can change it any time.</p>
+      <p id="rank-feedback" role="status"></p>
+      <div class="rank-group">
+        <h3 data-i18n>Kyu levels</h3>
+        <p class="note" data-i18n>For newer players: 9 kyu is the beginning, and 1 kyu is the strongest.</p>
+        <div id="kyu-badges" class="badge-grid"></div>
+      </div>
+      <div class="rank-group">
+        <h3 data-i18n>Dan levels</h3>
+        <p class="note" data-i18n>For strong players: 1 dan comes after 1 kyu, and 9 dan is the strongest.</p>
+        <div id="dan-badges" class="badge-grid"></div>
+      </div>
+    </section>
+
+    <section id="profile-screen" hidden>
+      <nav class="screen-nav">
+        <button class="secondary small back-to-welcome" data-i18n>◀ Back</button>
+      </nav>
+      <h2 data-i18n>Edit profile</h2>
+      <div class="account-form">
+        <div class="photo-row">
+          <div id="profile-photo-preview" class="avatar large" aria-hidden="true"></div>
+          <div>
+            <label class="file-label"><span data-i18n>Choose a photo</span>
+              <input id="photo-input" type="file" accept="image/png,image/jpeg,image/gif,image/webp"></label>
+            <button id="remove-photo-button" class="secondary small" type="button" data-i18n>Remove photo</button>
+            <p class="note" data-i18n>PNG, JPEG, GIF, or WebP, up to 2 MB.</p>
+          </div>
+        </div>
+        <div class="panel-rank">
+          <div id="edit-rank-badge"></div>
+          <div>
+            <p class="note" data-i18n>Your level</p>
+            <p id="edit-rank-name" class="rank-name"></p>
+            <button id="edit-rank-button" class="secondary small" type="button" data-i18n>Change level</button>
+          </div>
+        </div>
+        <form id="profile-form">
+          <label><span data-i18n>Name</span> <input name="display_name" maxlength="30" autocomplete="nickname"></label>
+          <label><span data-i18n>Gender</span>
+            <select name="gender">
+              <option value="" data-i18n>Not set</option>
+              <option value="female" data-i18n>Female</option>
+              <option value="male" data-i18n>Male</option>
+              <option value="other" data-i18n>Other</option>
+              <option value="prefer_not_to_say" data-i18n>Prefer not to say</option>
+            </select>
+          </label>
+          <label><span data-i18n>Date of birth</span> <input name="birth_date" type="date" min="1900-01-01"></label>
+          <p class="note" data-i18n>Only you can see your photo, gender, and date of birth.</p>
+          <button type="submit" data-i18n>Save</button>
+        </form>
+      </div>
+      <p id="profile-feedback" role="status"></p>
+    </section>
+
+    <section id="account-screen" hidden>
+      <nav class="screen-nav">
+        <button class="secondary small back-to-welcome" data-i18n>◀ Back</button>
+      </nav>
+      <h2 data-i18n>Log in or create an account</h2>
+      <p data-i18n>With an account, your solved problems, lessons, and games against the AI are saved, and you can
+        continue on any computer.</p>
+      <div class="game-chips">
+        <span class="chip" data-i18n>✓ Problems saved</span>
+        <span class="chip" data-i18n>✓ Lessons saved</span>
+        <span class="chip" data-i18n>✓ Games saved</span>
+        <span class="chip" data-i18n>✓ Play with friends</span>
+      </div>
+      <p id="account-feedback" role="status"></p>
+      <div class="account-forms">
+      <form id="login-form" class="account-form">
+        <h3 data-i18n>Log in</h3>
+        <label><span data-i18n>Username</span> <input name="username" autocomplete="username" required></label>
+        <label><span data-i18n>Password</span> <input name="password" type="password" autocomplete="current-password" required></label>
+        <button type="submit" data-i18n>Log in</button>
+      </form>
+      <form id="register-form" class="account-form">
+        <h3 data-i18n>Create an account</h3>
+        <label><span data-i18n>Username</span> <input name="username" autocomplete="username" required minlength="3" maxlength="20"
+          pattern="[A-Za-z0-9_]+"></label>
+        <p class="note" data-i18n>3–20 letters, numbers, or underscores.</p>
+        <label><span data-i18n>Password</span> <input name="password" type="password" autocomplete="new-password" required minlength="8"></label>
+        <p class="note" data-i18n>At least 8 characters.</p>
+        <button type="submit" data-i18n>Create account</button>
+      </form>
+      </div>
+    </section>
+
+    <section id="review-screen" hidden>
+      <nav class="screen-nav">
+        <button id="review-back-button" class="secondary small"></button>
+      </nav>
+      <h2 id="review-title"></h2>
+      <div class="play-layout">
+        <div class="play-before">
+          <div id="review-result" class="game-chips"></div>
+          <div class="lesson-card graph-card">
+            <span class="joseki-label" data-i18n>Black's win rate</span>
+            <div id="winrate-graph" class="graph"></div>
+            <p id="graph-caption" class="note"></p>
+          </div>
+        </div>
+        <div class="play-board">
+          <div id="review-board"></div>
+        </div>
+        <div class="play-after">
+          <p id="review-info" role="status"></p>
+          <div class="review-controls">
+            <button id="review-first" aria-label="First move" data-i18n>|◀</button>
+            <button id="review-previous" aria-label="Previous move" data-i18n>◀</button>
+            <input id="review-slider" type="range" min="0" value="0" aria-label="Move number">
+            <button id="review-next" aria-label="Next move" data-i18n>▶</button>
+            <button id="review-last" aria-label="Last move" data-i18n>▶|</button>
+          </div>
+          <div class="choices">
+            <button id="research-button" data-i18n>Research</button>
+            <button id="review-judge-button" class="action-button" data-i18n>Judge the situation</button>
+            <button id="research-undo-button" class="secondary" hidden data-i18n>Take back</button>
+            <button id="research-exit-button" class="secondary" hidden data-i18n>Back to the game</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="records-screen" hidden>
+      <nav class="screen-nav">
+        <button class="secondary small back-to-welcome" data-i18n>◀ Back</button>
+      </nav>
+      <h2 id="records-title"></h2>
+      <p id="records-member" class="note"></p>
+      <div id="records-stats" class="stat-tiles"></div>
+      <div class="records-layout">
+      <div class="calendar">
+        <div class="calendar-header">
+          <button id="calendar-previous" class="secondary small" aria-label="Previous month">◀</button>
+          <h3 id="calendar-month"></h3>
+          <button id="calendar-next" class="secondary small" aria-label="Next month">▶</button>
+        </div>
+        <div id="calendar-grid" class="calendar-grid"></div>
+        <div class="calendar-legend">
+          <span data-i18n>Less</span>
+          <span class="legend-swatch"></span>
+          <span class="legend-swatch activity-1"></span>
+          <span class="legend-swatch activity-2"></span>
+          <span class="legend-swatch activity-3"></span>
+          <span data-i18n>More</span>
+        </div>
+      </div>
+      <div class="records-day">
+        <h3 id="records-day-title"></h3>
+        <ul id="records-list" class="problem-list"></ul>
+      </div>
+      </div>
+    </section>
+
+    <section id="welcome-screen" hidden>
+      <div class="welcome-hero">
+        <div class="welcome-text">
+          <h2 class="welcome-title"><span data-i18n>Learn Go, one stone at a time</span> <span class="welcome-brush" lang="zh" data-zh-only>围棋</span></h2>
+          <p class="welcome-lead" data-i18n>Lessons for beginners, problems and games for every level.</p>
+          <h3 data-i18n>Are you new to Go?</h3>
+          <div class="welcome-choices">
+            <button id="new-player-button" class="welcome-choice">
+              <span class="welcome-choice-stones" aria-hidden="true"><span class="stone-icon black"></span></span>
+              <strong data-i18n>Yes, teach me</strong>
+              <span data-i18n>A one-minute animation, then 19 short lessons with a board to practise on.</span>
+            </button>
+            <button id="experienced-player-button" class="welcome-choice">
+              <span class="welcome-choice-stones" aria-hidden="true">
+                <span class="stone-icon black"></span><span class="stone-icon white"></span><span class="stone-icon black"></span>
+              </span>
+              <strong data-i18n>No, I already play</strong>
+              <span data-i18n>Life-and-death problems, joseki, KataGo, and famous pro games at your level.</span>
+            </button>
+          </div>
+          <p class="welcome-jump">
+            <span data-i18n>Or jump straight to:</span>
+            <button id="jump-problems" class="link-button" data-i18n>Life-and-death problems</button>
+            <button id="jump-joseki" class="link-button" data-i18n>Joseki</button>
+            <button id="jump-ai" class="link-button" data-i18n>Play the AI</button>
+            <button id="jump-pro-games" class="link-button" data-i18n>Pro games</button>
+          </p>
+        </div>
+        <figure id="famous-moment" class="famous-moment" hidden>
+          <div id="welcome-board" class="welcome-board"></div>
+          <figcaption>
+            <strong id="famous-title" class="famous-title"></strong>
+            <span id="famous-story" class="famous-story"></span>
+            <button id="famous-open" class="link-button" data-i18n>See the game from this move ▶</button>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="menu-screen" hidden>
+      <button id="menu-tour-button" class="link-button tour-replay" data-tour="menu">
+        <svg class="tour-replay-robot" aria-hidden="true"><use href="#robot-stone"/></svg>
+        <span data-i18n>Show me around</span>
+      </button>
+      <div class="daily-problem" role="region" aria-labelledby="daily-title">
+        <div id="daily-board" class="daily-board"></div>
+        <div class="daily-text">
+          <h2 id="daily-title" class="daily-title" data-i18n>Today's life-and-death problem</h2>
+          <p id="daily-level" class="daily-level"></p>
+          <p id="daily-goal" class="daily-goal"></p>
+          <p id="daily-feedback" class="daily-feedback" role="status" aria-live="polite"></p>
+          <p id="daily-why" class="daily-why"></p>
+          <div class="daily-actions">
+            <button id="daily-retry" class="big-button" hidden data-i18n>Try again</button>
+            <button id="daily-more" class="link-button" data-i18n>More problems ▶</button>
+          </div>
+        </div>
+      </div>
+      <h2 class="menu-title" data-i18n>Contents</h2>
+      <div class="menu-grid">
+        <button class="menu-card" data-menu-tab="rules">
+          <span class="menu-picture" id="menu-picture-rules"></span>
+          <strong data-i18n>Learn the rules</strong>
+          <span class="menu-note" data-i18n>Step-by-step lessons, starting from the easiest rule.</span>
+        </button>
+        <button class="menu-card" data-menu-tab="problems">
+          <span class="menu-picture" id="menu-picture-problems"></span>
+          <strong data-i18n>Life-and-death problems</strong>
+          <span class="menu-note" data-i18n>Find the move that saves or kills a group.</span>
+        </button>
+        <button class="menu-card" data-menu-tab="joseki">
+          <span class="menu-picture" id="menu-picture-joseki"></span>
+          <strong data-i18n>Joseki</strong>
+          <span class="menu-note" data-i18n>Learn the standard ways to play in a corner.</span>
+        </button>
+        <button class="menu-card" data-menu-tab="ai">
+          <span class="menu-picture" id="menu-picture-ai"><svg class="menu-badge" aria-hidden="true"><use href="#robot-stone"/></svg></span>
+          <span id="menu-game-ai" class="menu-game-name" hidden></span>
+          <strong data-i18n>Play the AI</strong>
+          <span class="menu-note" data-i18n>A whole game against KataGo, at your level.</span>
+        </button>
+        <button class="menu-card" data-menu-tab="friends">
+          <span class="menu-picture" id="menu-picture-friends"><span class="menu-badge menu-badge-stones" aria-hidden="true"><span class="stone-icon black"></span><span class="stone-icon white"></span></span></span>
+          <span id="menu-game-friends" class="menu-game-name" hidden></span>
+          <strong data-i18n>Play a friend</strong>
+          <span class="menu-note" data-i18n>Send a code and play together.</span>
+        </button>
+        <button class="menu-card" data-menu-tab="pros">
+          <span class="menu-picture" id="menu-picture-pros"></span>
+          <span id="menu-game-pros" class="menu-game-name" hidden></span>
+          <strong data-i18n>Pro games</strong>
+          <span class="menu-note" data-i18n>Replay famous games by the world's best.</span>
+        </button>
+      </div>
+    </section>
+
+    <section id="tutorial-screen" hidden>
+      <nav class="screen-nav">
+        <button id="tutorial-home" class="secondary small" data-i18n>◀ Beginner course</button>
+      </nav>
+      <h2 id="tutorial-title"></h2>
+      <div class="play-layout">
+        <div class="play-before">
+          <div class="task-card">
+            <span class="stone-icon black" aria-hidden="true"></span>
+            <div>
+              <span class="task-label" data-i18n>The goal</span>
+              <p id="tutorial-goal" class="goal"></p>
+            </div>
+          </div>
+          <div id="tutorial-caption-card" class="lesson-card intro-card">
+            <p id="tutorial-caption" class="intro-caption" aria-live="polite"></p>
+          </div>
+          <div id="tutorial-result" class="problem-result" hidden>
+            <span id="tutorial-seal" class="seal-wrap">
+              <span class="result-seal" aria-hidden="true"></span>
+            </span>
+            <p id="tutorial-feedback" role="status"></p>
+          </div>
+        </div>
+        <div class="play-board">
+          <div id="tutorial-board"></div>
+        </div>
+        <div class="play-after">
+          <div id="tutorial-watching">
+            <p id="tutorial-step" class="note"></p>
+            <div class="progress-bar"><div id="tutorial-progress" class="list-progress-fill"></div></div>
+            <div class="player-controls">
+              <button id="tutorial-previous" class="secondary" data-i18n>◀ Step back</button>
+              <button id="tutorial-pause" class="secondary" data-i18n>Pause</button>
+              <button id="tutorial-next" class="secondary" data-i18n>Step ▶</button>
+            </div>
+          </div>
+          <div class="choices">
+            <button id="tutorial-replay" class="secondary" data-i18n>Watch again</button>
+            <button id="tutorial-next-lesson" hidden data-i18n>Next lesson: Atari ▶</button>
+            <button id="tutorial-continue" hidden data-i18n>Continue the course ▶</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="intro-screen" hidden>
+      <nav class="screen-nav">
+        <button id="intro-home" class="secondary small" data-i18n>◀ Beginner course</button>
+      </nav>
+      <h2 data-i18n>What is Go?</h2>
+      <div class="play-layout">
+        <div class="play-before">
+          <div class="task-card">
+            <span class="stone-icon black" aria-hidden="true"></span>
+            <div>
+              <span class="task-label" data-i18n>The goal</span>
+              <p id="intro-goal" class="goal"></p>
+            </div>
+          </div>
+          <div class="lesson-card intro-card">
+            <p id="intro-caption" class="intro-caption" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="play-board">
+          <div id="intro-board"></div>
+        </div>
+        <div class="play-after">
+          <p id="intro-step" class="note"></p>
+          <div class="progress-bar"><div id="intro-progress" class="list-progress-fill"></div></div>
+          <div class="player-controls">
+            <button id="intro-previous" class="secondary" data-i18n>◀ Step back</button>
+            <button id="intro-pause" class="secondary" data-i18n>Pause</button>
+            <button id="intro-next" class="secondary" data-i18n>Step ▶</button>
+            <button id="intro-replay" class="secondary" data-i18n>Watch again</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="level-screen" hidden>
+      <div class="section-tabs" role="tablist">
+        <button class="tab tab-menu" data-tab="menu" data-i18n>◀ Menu</button>
+        <button class="tab" role="tab" data-tab="problems" data-i18n>Life-and-death problems</button>
+        <button class="tab" role="tab" data-tab="joseki" data-i18n>Joseki</button>
+        <button class="tab" role="tab" data-tab="ai" data-i18n>Play the AI</button>
+        <button class="tab" role="tab" data-tab="friends" data-i18n>Play a friend</button>
+        <button class="tab" role="tab" data-tab="pros" data-i18n>Pro games</button>
+      </div>
+      <button id="problems-tour-button" class="link-button tour-replay" data-tour="problems">
+        <svg class="tour-replay-robot" aria-hidden="true"><use href="#robot-stone"/></svg>
+        <span data-i18n>Show me around</span>
+      </button>
+      <div class="problems-layout">
+        <div id="problems-banner" class="problems-banner" hidden>
+          <button id="progress-fold-button" class="progress-fold" aria-expanded="true"></button>
+          <div id="problems-ring" class="progress-ring"><span id="problems-ring-text"></span></div>
+          <div class="problems-banner-text">
+            <strong id="problems-banner-title"></strong>
+            <span id="problems-banner-note" class="note"></span>
+          </div>
+          <button id="problems-continue-button" data-i18n>Continue ▶</button>
+        </div>
+        <div class="problems-main">
+          <div id="practice-view-switch" class="language-switch mode-switch practice-switch" role="group" aria-label="Practice">
+            <button data-practice-view="regular" data-i18n>Regular</button>
+            <button data-practice-view="mistakes" data-i18n>Mistake list</button>
+            <button data-practice-view="speed"><svg class="ink-icon" aria-hidden="true"><use href="#icon-timer"/></svg> <span data-i18n>Speed mode</span></button>
+          </div>
+          <div id="speed-panel" class="speed-panel" hidden>
+            <h2><svg class="ink-icon" aria-hidden="true"><use href="#icon-timer"/></svg> <span data-i18n>Speed mode</span></h2>
+            <p data-i18n>10 problems at your level, with 30 seconds and one try for each. How many can you solve in time?</p>
+            <p id="speed-panel-level" class="note"></p>
+            <p id="speed-panel-best" class="speed-panel-best"></p>
+            <button id="speed-start-button" class="big-button" data-i18n>▶ Start</button>
+          </div>
+          <div id="regular-practice">
+            <div id="problem-mode-cards" class="mode-cards">
+              <h2 data-i18n>How do you want to practice?</h2>
+              <button id="mode-card-level" class="mode-card secondary">
+                <strong data-i18n>By level</strong>
+                <span data-i18n>Problems made for your rank, from 9 kyu to 9 dan.</span>
+              </button>
+              <button id="mode-card-type" class="mode-card secondary">
+                <strong data-i18n>By type</strong>
+                <span data-i18n>Practice one technique: capture, ladder, net, snapback, and more.</span>
+              </button>
+            </div>
+            <div id="problem-mode-switch" class="language-switch mode-switch" role="group" aria-label="Choose problems" hidden>
+              <button id="mode-switch-level" data-i18n>By level</button>
+              <button id="mode-switch-type" data-i18n>By type</button>
+            </div>
+            <div id="level-view" hidden>
+              <div id="level-picker">
+                <h2 data-i18n>What is your level?</h2>
+                <p data-i18n>Pick your level to practice life-and-death problems made for it.</p>
+                <div id="level-buttons"></div>
+              </div>
+            </div>
+            <div id="type-view" hidden>
+              <div id="type-picker">
+                <h2 data-i18n>Choose a type of problem</h2>
+                <div id="category-buttons"></div>
+              </div>
+            </div>
+          </div>
+          <div id="problem-list-area" hidden>
+            <div class="problem-list-header problem-list-line">
+              <h3 id="problem-list-title"></h3>
+              <span id="problem-list-summary" class="problem-list-summary"></span>
+              <button id="change-choice-button" class="secondary small" hidden></button>
+              <button id="problem-continue-button" class="problem-list-continue" hidden></button>
+            </div>
+            <div id="mistake-types" class="mistake-types" hidden>
+              <p id="mistake-types-summary"></p>
+              <div id="mistake-type-chips" class="filter-chips" role="group" aria-label="Show mistakes of one type"></div>
+            </div>
+            <ul id="problem-list" class="picture-tiles"></ul>
+          </div>
+          <h3 class="learn-more-title" data-i18n>Learn more</h3>
+          <div class="learn-more">
+            <button id="level-techniques-button" class="learn-card">
+              <span class="learn-card-icon" aria-hidden="true"><svg class="ink-icon" aria-hidden="true"><use href="#icon-book"/></svg></span>
+              <strong data-i18n>Techniques course</strong>
+              <span data-i18n>Eyes, ladders, nets, snapbacks</span>
+            </button>
+            <button id="level-rules-button" class="learn-card">
+              <span class="learn-card-icon" aria-hidden="true"><svg class="ink-icon" aria-hidden="true"><use href="#icon-scroll"/></svg></span>
+              <strong data-i18n>Rules of Go</strong>
+              <span data-i18n>All 15 rules on one page</span>
+            </button>
+            <button id="im-new-button" class="learn-card">
+              <span class="learn-card-icon" aria-hidden="true"><svg class="ink-icon" aria-hidden="true"><use href="#icon-sprout"/></svg></span>
+              <strong data-i18n>I'm new to Go</strong>
+              <span data-i18n>Start the beginner course</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="joseki-home-screen" hidden>
+      <div class="section-tabs" role="tablist">
+        <button class="tab tab-menu" data-tab="menu" data-i18n>◀ Menu</button>
+        <button class="tab" role="tab" data-tab="problems" data-i18n>Life-and-death problems</button>
+        <button class="tab" role="tab" data-tab="joseki" data-i18n>Joseki</button>
+        <button class="tab" role="tab" data-tab="ai" data-i18n>Play the AI</button>
+        <button class="tab" role="tab" data-tab="friends" data-i18n>Play a friend</button>
+        <button class="tab" role="tab" data-tab="pros" data-i18n>Pro games</button>
+      </div>
+      <button id="joseki-tour-button" class="link-button tour-replay" data-tour="joseki">
+        <svg class="tour-replay-robot" aria-hidden="true"><use href="#robot-stone"/></svg>
+        <span data-i18n>Show me around</span>
+      </button>
+      <div id="joseki-view-switch" class="language-switch mode-switch practice-switch" role="group" aria-label="Practice">
+        <button data-joseki-view="regular" data-i18n>Regular</button>
+        <button data-joseki-view="mistakes" data-i18n>Mistake list</button>
+        <button data-joseki-view="speed"><svg class="ink-icon" aria-hidden="true"><use href="#icon-timer"/></svg> <span data-i18n>Speed mode</span></button>
+      </div>
+      <div id="joseki-speed-panel" class="speed-panel" hidden>
+        <h2><svg class="ink-icon" aria-hidden="true"><use href="#icon-timer"/></svg> <span data-i18n>Joseki speed mode</span></h2>
+        <p data-i18n>10 positions from random joseki. Find the next move, with 15 seconds and one try for each.</p>
+        <p id="joseki-speed-best" class="speed-panel-best"></p>
+        <button id="joseki-speed-start" class="big-button" data-i18n>▶ Start</button>
+      </div>
+      <div id="joseki-regular">
+        <h2 data-i18n>Learn joseki</h2>
+        <p data-i18n>Joseki are the standard ways to play in a corner, where both sides end up with a fair result. Learn how each move is played, and why.</p>
+        <h3 data-i18n>Choose a level</h3>
+        <div id="joseki-levels" class="level-card-grid"></div>
+        <h3 data-i18n>Or browse by starting point</h3>
+        <div id="joseki-families" class="family-card-grid"></div>
+      </div>
+      <div id="joseki-list-area" hidden>
+        <div class="problem-list-header">
+          <div class="problem-list-heading">
+            <h3 id="joseki-list-title"></h3>
+            <p id="joseki-list-summary" class="note"></p>
+            <div class="progress-bar"><div id="joseki-list-progress" class="list-progress-fill"></div></div>
+          </div>
+          <button id="joseki-continue-button" hidden></button>
+        </div>
+        <ul id="joseki-list" class="picture-tiles"></ul>
+      </div>
+    </section>
+
+    <section id="joseki-quiz-screen" hidden>
+      <nav class="screen-nav">
+        <button id="joseki-quiz-stop" class="secondary small" data-i18n>■ Stop speed mode</button>
+      </nav>
+      <div id="joseki-quiz-play">
+        <div class="quiz-bar">
+          <span id="joseki-quiz-count" class="speed-count"></span>
+          <div class="speed-timer"><div id="joseki-quiz-timer" class="speed-timer-fill"></div></div>
+          <span id="joseki-quiz-seconds" class="speed-seconds"></span>
+        </div>
+        <div class="play-layout">
+          <div class="play-before">
+            <div class="task-card">
+              <span id="joseki-quiz-stone" class="stone-icon black" aria-hidden="true"></span>
+              <p id="joseki-quiz-goal" class="goal"></p>
+            </div>
+          </div>
+          <div class="play-board">
+            <div id="joseki-quiz-board"></div>
+          </div>
+          <div class="play-after">
+            <p id="joseki-quiz-note" class="joseki-note" role="status"></p>
+          </div>
+        </div>
+      </div>
+      <div id="joseki-quiz-result" class="speed-result-card" hidden>
+        <h2><svg class="ink-icon" aria-hidden="true"><use href="#icon-timer"/></svg> <span data-i18n>Joseki speed mode</span></h2>
+        <p id="joseki-quiz-score" class="speed-score"></p>
+        <p id="joseki-quiz-detail" class="note"></p>
+        <div class="choices">
+          <button id="joseki-quiz-again" data-i18n>Play again</button>
+          <button id="joseki-quiz-back" class="secondary" data-i18n>◀ Back to joseki</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="joseki-screen" hidden>
+      <nav class="screen-nav">
+        <button id="joseki-back-button" class="secondary small" data-i18n>◀ Back to joseki</button>
+      </nav>
+      <div class="problem-header">
+        <h2 id="joseki-title"></h2>
+        <button id="joseki-mistake-toggle" class="secondary small"></button>
+      </div>
+      <div class="play-layout">
+        <div class="play-before">
+          <div id="joseki-chips" class="game-chips"></div>
+          <div class="lesson-card">
+            <p><span class="joseki-label" data-i18n>When to choose it</span><span id="joseki-idea"></span></p>
+          </div>
+          <details class="hint-card">
+            <summary>
+              <span class="hint-label" data-i18n>Hint</span>
+              <strong id="joseki-family"></strong>
+              <span class="hint-toggle" data-i18n>Show the idea</span>
+            </summary>
+            <p id="joseki-intro"></p>
+          </details>
+          <div class="joseki-mode-switch" role="group">
+            <button id="joseki-watch-button" aria-pressed="true"><svg class="ink-icon" aria-hidden="true"><use href="#icon-watch"/></svg> <span data-i18n>Watch</span></button>
+            <button id="joseki-practice-button" aria-pressed="false"><svg class="ink-icon" aria-hidden="true"><use href="#icon-practice"/></svg> <span data-i18n>Practice</span></button>
+          </div>
+          <p id="joseki-progress" class="move-counter"></p>
+          <div class="progress-bar"><div id="joseki-move-progress" class="list-progress-fill"></div></div>
+        </div>
+        <div class="play-board">
+          <div id="joseki-board"></div>
+        </div>
+        <div class="play-after">
+          <p id="joseki-note" class="joseki-note" role="status"></p>
+          <div id="joseki-watch-controls" class="player-controls">
+            <button id="joseki-first" aria-label="First move">|◀</button>
+            <button id="joseki-previous" aria-label="Previous move">◀</button>
+            <button id="joseki-next" aria-label="Next move">▶</button>
+            <button id="joseki-last" aria-label="Last move">▶|</button>
+          </div>
+          <div class="choices">
+            <button id="joseki-restart-button" class="secondary" data-i18n>Start over</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="game-setup-screen" hidden>
+      <nav class="screen-nav">
+        <button class="secondary small back-to-welcome" data-i18n>◀ Back</button>
+      </nav>
+      <div class="section-tabs" role="tablist">
+        <button class="tab tab-menu" data-tab="menu" data-i18n>◀ Menu</button>
+        <button class="tab" role="tab" data-tab="problems" data-i18n>Life-and-death problems</button>
+        <button class="tab" role="tab" data-tab="joseki" data-i18n>Joseki</button>
+        <button class="tab" role="tab" data-tab="ai" data-i18n>Play the AI</button>
+        <button class="tab" role="tab" data-tab="friends" data-i18n>Play a friend</button>
+        <button class="tab" role="tab" data-tab="pros" data-i18n>Pro games</button>
+      </div>
+      <button id="ai-tour-button" class="link-button tour-replay" data-tour="ai">
+        <svg class="tour-replay-robot" aria-hidden="true"><use href="#robot-stone"/></svg>
+        <span data-i18n>Show me around</span>
+      </button>
+      <h2 data-i18n>Play the AI</h2>
+      <div id="unfinished-game" class="unfinished-game" hidden>
+        <div id="unfinished-game-board" class="unfinished-game-board"></div>
+        <p id="unfinished-game-text"></p>
+        <button id="continue-game-button" data-i18n>Continue that game</button>
+      </div>
+      <div class="setup-step">
+        <h3><span class="step-number">1</span> <span data-i18n>Board size</span></h3>
+        <p class="note" data-i18n>Smaller boards make shorter games, which are good for learning fights and endings.</p>
+        <div id="board-size-options" class="setup-cards"></div>
+      </div>
+      <div class="setup-step">
+        <h3><span class="step-number">2</span> <span data-i18n>Time control</span></h3>
+        <p class="note" data-i18n>How long each player may think.</p>
+        <details class="inline-help">
+          <summary data-i18n>What is byoyomi?</summary>
+          <p data-i18n>Choose a time control. After the main time runs out, you are in byoyomi: each move must be played within one period, and running over uses up a period. When the last period is used up, you lose on time.</p>
+        </details>
+        <div id="time-control-options" class="setup-cards"></div>
+      </div>
+      <div class="setup-step">
+        <h3><span class="step-number">3</span> <span data-i18n>AI level</span></h3>
+        <p id="ai-level-note" class="note"></p>
+        <div id="ai-level-options"></div>
+      </div>
+      <div class="setup-start-bar">
+        <span id="setup-summary"></span>
+        <button id="start-game-button" data-i18n>▶ Start game</button>
+      </div>
+    </section>
+
+    <section id="friends-home-screen" hidden>
+      <div class="section-tabs" role="tablist">
+        <button class="tab tab-menu" data-tab="menu" data-i18n>◀ Menu</button>
+        <button class="tab" role="tab" data-tab="problems" data-i18n>Life-and-death problems</button>
+        <button class="tab" role="tab" data-tab="joseki" data-i18n>Joseki</button>
+        <button class="tab" role="tab" data-tab="ai" data-i18n>Play the AI</button>
+        <button class="tab" role="tab" data-tab="friends" data-i18n>Play a friend</button>
+        <button class="tab" role="tab" data-tab="pros" data-i18n>Pro games</button>
+      </div>
+      <button id="friends-tour-button" class="link-button tour-replay" data-tour="friends">
+        <svg class="tour-replay-robot" aria-hidden="true"><use href="#robot-stone"/></svg>
+        <span data-i18n>Show me around</span>
+      </button>
+      <h2 data-i18n>Play a friend</h2>
+      <ol class="how-it-works">
+        <li><span class="how-icon" aria-hidden="true">＋</span><span data-i18n>Create a game</span></li>
+        <li><span class="how-icon" aria-hidden="true"><svg class="ink-icon" aria-hidden="true"><use href="#icon-letter"/></svg></span><span data-i18n>Send your friend the code</span></li>
+        <li>
+          <span class="how-icon" aria-hidden="true"><span class="stone-icon black"></span><span class="stone-icon white"></span></span>
+          <span data-i18n>Play together</span>
+        </li>
+      </ol>
+      <div id="friends-login" class="friends-login-card" hidden>
+        <span class="meeting-stones" aria-hidden="true"><span class="stone-icon black"></span><span class="stone-icon white"></span></span>
+        <p data-i18n>Log in to play a friend: the game is saved in both players' records.</p>
+        <button id="friends-login-button" data-i18n>Log in / Register</button>
+      </div>
+      <div id="friends-area" hidden>
+        <div id="friends-open" hidden>
+          <h3 data-i18n>Your games in progress</h3>
+          <ul id="friends-open-list" class="friend-game-cards"></ul>
+        </div>
+        <div class="friend-panels">
+          <div class="friend-panel">
+            <h3 data-i18n>Create a game</h3>
+            <h4 data-i18n>Board size</h4>
+            <div id="match-size-options" class="setup-cards compact-cards"></div>
+            <h4 data-i18n>Time control</h4>
+            <div id="match-time-options" class="setup-cards compact-cards"></div>
+            <p class="note"><span class="stone-icon black" aria-hidden="true"></span> <span data-i18n>You play Black and move first. Your friend plays White.</span></p>
+            <button id="create-match-button" class="big-button" data-i18n>Create game and get a code</button>
+            <p id="create-feedback" role="status"></p>
+          </div>
+          <div class="friend-panel">
+            <h3 data-i18n>Join a friend's game</h3>
+            <p class="note" data-i18n>Ask your friend for the invite code, then type it here.</p>
+            <form id="join-form" class="join-form">
+              <input id="join-code" maxlength="10" autocomplete="off" autocapitalize="characters" placeholder="K7QD2M" aria-label="Invite code">
+              <button type="submit" class="big-button" data-i18n>Join</button>
+            </form>
+            <p id="join-feedback" role="status"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="match-screen" hidden>
+      <nav class="screen-nav">
+        <button id="match-back-button" class="secondary small" data-i18n>◀ Back</button>
+      </nav>
+      <h2 id="match-title"></h2>
+      <div class="play-layout">
+        <div class="play-before">
+          <div id="match-invite" class="invite-box" hidden>
+            <p class="invite-waiting"><span class="waiting-stone" aria-hidden="true"></span> <span data-i18n>Waiting for your friend to join…</span></p>
+            <p data-i18n>Send this invite code to your friend. The game starts as soon as they join.</p>
+            <p id="match-code" class="invite-code"></p>
+            <div class="choices">
+              <button id="copy-code-button" class="secondary" data-i18n>Copy code</button>
+              <button id="cancel-match-button" class="secondary" data-i18n>Cancel invitation</button>
+            </div>
+          </div>
+          <div class="game-chips">
+            <span class="chip" data-i18n>Black plays first</span>
+            <span class="chip" data-i18n>White gets 7.5 komi</span>
+            <span class="chip" data-i18n>Chinese rules</span>
+            <span class="chip" data-i18n>No take back</span>
+          </div>
+          <div class="player-bar">
+            <div id="match-black-player" class="player-card">
+              <span class="stone-dot black" aria-hidden="true"></span>
+              <div id="match-black-avatar" class="avatar small" aria-hidden="true"></div>
+              <div class="player-info">
+                <p id="match-black-name" class="player-name"></p>
+                <p class="player-meta"><span id="match-black-badge" class="tiny-badge"></span><span id="match-black-rank"></span></p>
+                <p id="match-black-byoyomi" class="player-meta"></p>
+                <p id="match-black-captures" class="player-captures"></p>
+              </div>
+              <div id="match-black-clock" class="clock" role="timer"></div>
+            </div>
+            <div id="match-white-player" class="player-card">
+              <span class="stone-dot white" aria-hidden="true"></span>
+              <div id="match-white-avatar" class="avatar small" aria-hidden="true"></div>
+              <div class="player-info">
+                <p id="match-white-name" class="player-name"></p>
+                <p class="player-meta"><span id="match-white-badge" class="tiny-badge"></span><span id="match-white-rank"></span></p>
+                <p id="match-white-byoyomi" class="player-meta"></p>
+                <p id="match-white-captures" class="player-captures"></p>
+              </div>
+              <div id="match-white-clock" class="clock" role="timer"></div>
+            </div>
+          </div>
+          <div class="game-status">
+            <span id="match-move-counter" class="move-counter" role="status"></span>
+            <label class="switch-row"><input id="match-move-numbers" type="checkbox"> <span data-i18n>Move numbers</span></label>
+          </div>
+        </div>
+        <div class="play-board">
+          <div id="match-board"></div>
+        </div>
+        <div class="play-after">
+          <p id="match-feedback" role="status"></p>
+          <div class="game-actions">
+            <button id="match-judge-button" class="action-button" data-i18n>Judge the situation</button>
+            <button id="match-count-button" class="action-button">Count and finish</button>
+            <button id="match-pass-button" class="action-button" data-i18n>Pass</button>
+          </div>
+          <div class="choices game-end-actions">
+            <button id="match-resign-button" class="secondary danger-button" data-i18n>Resign</button>
+            <button id="match-review-button" hidden data-i18n>Review this game</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pro-games-screen" hidden>
+      <div class="section-tabs" role="tablist">
+        <button class="tab tab-menu" data-tab="menu" data-i18n>◀ Menu</button>
+        <button class="tab" role="tab" data-tab="problems" data-i18n>Life-and-death problems</button>
+        <button class="tab" role="tab" data-tab="joseki" data-i18n>Joseki</button>
+        <button class="tab" role="tab" data-tab="ai" data-i18n>Play the AI</button>
+        <button class="tab" role="tab" data-tab="friends" data-i18n>Play a friend</button>
+        <button class="tab" role="tab" data-tab="pros" data-i18n>Pro games</button>
+      </div>
+      <button id="pros-tour-button" class="link-button tour-replay" data-tour="pros">
+        <svg class="tour-replay-robot" aria-hidden="true"><use href="#robot-stone"/></svg>
+        <span data-i18n>Show me around</span>
+      </button>
+      <h2 data-i18n>Famous pro games</h2>
+      <p data-i18n>Fifty famous games by the world's best players from the last twenty years. Open one to replay it with KataGo: see its recommended move, judge the situation at any move, and try your own ideas in Research.</p>
+      <div class="pro-games-tools">
+        <label class="search-row"><span data-i18n>Find a player or event</span>
+          <input id="pro-games-search" type="search" autocomplete="off">
+        </label>
+        <div class="filter-chips" role="group" aria-label="Show games">
+          <button data-pro-filter="all" aria-pressed="true" data-i18n>All</button>
+          <button data-pro-filter="new" aria-pressed="false" data-i18n>Not watched</button>
+          <button data-pro-filter="started" aria-pressed="false" data-i18n>In progress</button>
+          <button data-pro-filter="done" aria-pressed="false" data-i18n>Finished</button>
+        </div>
+      </div>
+      <ul id="pro-games-list" class="pro-game-cards"></ul>
+    </section>
+
+    <section id="game-screen" hidden>
+      <nav class="screen-nav">
+        <button id="back-from-game-button" class="secondary small" data-i18n>◀ Back</button>
+      </nav>
+      <h2 id="game-title"></h2>
+      <div class="play-layout">
+        <div class="play-before">
+          <div class="game-chips">
+            <span class="chip"><span class="stone-icon black" aria-hidden="true"></span> <span data-i18n>You play Black</span></span>
+            <span class="chip" data-i18n>White gets 7.5 komi</span>
+            <span class="chip" data-i18n>Chinese rules</span>
+            <span class="chip" data-i18n>KataGo plays like a human</span>
+          </div>
+          <p id="first-game-tips" class="lesson-why" hidden data-i18n>Your first game: build walls to fence off a corner or a side, capture stones that run out of liberties, and watch your own stones for atari. When nothing useful is left, pass. From move 30 you can ask to count the score.</p>
+          <div class="player-bar">
+            <div id="black-player" class="player-card">
+              <span class="stone-dot black" aria-hidden="true"></span>
+              <div id="black-avatar" class="avatar small" aria-hidden="true"></div>
+              <div class="player-info">
+                <p id="black-name" class="player-name"></p>
+                <p class="player-meta"><span id="black-badge" class="tiny-badge"></span><span id="black-rank"></span></p>
+                <p id="black-byoyomi" class="player-meta"></p>
+                <p id="black-captures" class="player-captures"></p>
+              </div>
+              <div id="black-clock" class="clock" role="timer"></div>
+            </div>
+            <div id="white-player" class="player-card">
+              <span class="stone-dot white" aria-hidden="true"></span>
+              <div class="avatar small ai-avatar" aria-hidden="true">AI</div>
+              <div class="player-info">
+                <p id="white-name" class="player-name"></p>
+                <p class="player-meta"><span id="white-badge" class="tiny-badge"></span><span id="white-rank"></span></p>
+                <p id="white-byoyomi" class="player-meta"></p>
+                <p id="white-captures" class="player-captures"></p>
+              </div>
+              <div id="white-clock" class="clock" role="timer"></div>
+            </div>
+          </div>
+          <div class="game-status">
+            <span id="move-counter" class="move-counter" role="status"></span>
+            <label class="switch-row"><input id="move-numbers" type="checkbox"> <span data-i18n>Move numbers</span></label>
+          </div>
+        </div>
+        <div class="play-board">
+          <div id="game-board"></div>
+        </div>
+        <div class="play-after">
+          <p id="game-feedback" role="status"></p>
+          <div class="game-actions">
+            <button id="judge-button" class="action-button" data-i18n>Judge the situation</button>
+            <button id="undo-button" class="action-button" data-i18n>Take back</button>
+            <button id="count-button" class="action-button">Count and finish</button>
+            <button id="pass-button" class="action-button" data-i18n>Pass</button>
+          </div>
+          <div class="choices game-end-actions">
+            <button id="resign-button" class="secondary danger-button" data-i18n>Resign</button>
+            <button id="review-game-button" hidden data-i18n>Review this game</button>
+            <button id="new-game-button" data-i18n>New game</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="problem-screen" hidden>
+      <nav class="screen-nav">
+        <button id="back-to-list-button" class="secondary small" data-i18n>◀ Back to list</button>
+        <button id="speed-stop-button" class="secondary small" data-i18n>■ Stop speed mode</button>
+      </nav>
+      <div id="speed-bar" class="speed-bar" aria-live="off">
+        <span id="speed-count" class="speed-count"></span>
+        <div class="speed-timer"><div id="speed-timer-fill" class="speed-timer-fill"></div></div>
+        <span id="speed-seconds" class="speed-seconds"></span>
+      </div>
+      <div class="problem-header">
+        <h2 id="problem-title"></h2>
+        <button id="mistake-list-toggle" class="secondary small"></button>
+        <div class="problem-stepper">
+          <button id="previous-problem-arrow" class="secondary small" aria-label="Previous problem">◀</button>
+          <span id="problem-position" class="note"></span>
+          <button id="next-problem-arrow" class="secondary small" aria-label="Next problem">▶</button>
+        </div>
+      </div>
+      <div class="progress-bar"><div id="problem-progress" class="list-progress-fill"></div></div>
+      <div class="play-layout">
+        <div class="play-before">
+          <div class="task-card">
+            <span class="stone-icon black" aria-hidden="true"></span>
+            <p id="problem-goal" class="goal"></p>
+          </div>
+          <div id="tries-left" class="tries"></div>
+          <details id="problem-hint-card" class="hint-card">
+            <summary>
+              <span class="hint-label" data-i18n>Hint</span>
+              <strong id="problem-category"></strong>
+              <span class="hint-toggle" data-i18n>Show the idea</span>
+            </summary>
+            <p id="problem-introduction"></p>
+            <button id="learn-technique-button" class="secondary small" data-i18n>Learn this technique</button>
+          </details>
+        </div>
+        <div class="play-board">
+          <div id="problem-board"></div>
+          <p id="problem-hint" class="problem-hint" aria-live="polite"></p>
+        </div>
+        <div class="play-after">
+          <div id="problem-result" class="problem-result" hidden>
+            <span id="problem-seal" class="seal-wrap">
+              <span class="result-seal" aria-hidden="true"></span>
+            </span>
+            <p id="problem-feedback" role="status"></p>
+            <p id="problem-why" class="mistake-why"></p>
+            <p id="answer-notes" class="note"></p>
+          </div>
+          <div class="choices">
+            <button id="retry-button" class="secondary" hidden data-i18n>Try again</button>
+            <button id="answer-button" class="secondary" hidden data-i18n>Show the answer</button>
+            <button id="solve-again-button" class="secondary" hidden data-i18n>↺ Solve it yourself</button>
+            <button id="next-problem-button" class="big-button" hidden data-i18n>Next problem ▶</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="speed-result-screen" hidden>
+      <nav class="screen-nav">
+        <button id="speed-result-back" class="secondary small" data-i18n>◀ Back to problems</button>
+      </nav>
+      <div class="speed-result-card">
+        <span class="task-label" data-i18n>Speed mode</span>
+        <p id="speed-score" class="speed-score"></p>
+        <p id="speed-detail" class="note"></p>
+        <button id="speed-again-button" data-i18n>Again ▶</button>
+      </div>
+      <h3 data-i18n>Your problems</h3>
+      <p class="note" data-i18n>Tap a problem to look at it again without the clock.</p>
+      <ul id="speed-result-list" class="picture-tiles"></ul>
+    </section>
+
+    <section id="rules-screen" hidden>
+      <nav class="screen-nav">
+        <button class="secondary small back-to-welcome" data-i18n>◀ Back</button>
+      </nav>
+      <h2 data-i18n>The rules of Go</h2>
+      <p class="rules-intro" data-i18n>Read the 15 basic rules (Chinese rules, 19×19 board). Then you'll practice each one on the board.</p>
+      <div id="rules-list" class="rules-list"></div>
+      <div class="setup-start-bar">
+        <span class="note" data-i18n>Ready to try them on the board?</span>
+        <button id="start-exercises-button" data-i18n>Start the exercises</button>
+      </div>
+    </section>
+
+    <section id="course-list-screen" hidden>
+      <nav class="screen-nav">
+        <button id="course-list-home" class="secondary small back-to-welcome"></button>
+      </nav>
+      <button id="course-tour-button" class="link-button tour-replay" data-tour="course">
+        <svg class="tour-replay-robot" aria-hidden="true"><use href="#robot-stone"/></svg>
+        <span data-i18n>Show me around</span>
+      </button>
+      <h2 id="course-list-title"></h2>
+      <div class="problems-banner">
+        <div id="course-ring" class="progress-ring"><span id="course-ring-text"></span></div>
+        <div class="problems-banner-text">
+          <strong id="course-list-summary"></strong>
+          <span id="course-list-note" class="note"></span>
+        </div>
+        <button id="course-continue-button"></button>
+      </div>
+      <ol id="course-list" class="lesson-list"></ol>
+    </section>
+
+    <section id="lesson-screen" hidden>
+      <nav class="lesson-nav">
+        <button id="all-lessons-button" class="secondary small"></button>
+        <span id="lesson-progress" class="lesson-progress-badge"></span>
+        <span class="lesson-nav-links">
+          <button id="show-rules-button" class="link-button" data-i18n>All rules</button>
+          <button class="link-button back-to-welcome" data-i18n>Home</button>
+        </span>
+      </nav>
+      <ol id="lesson-dots" class="lesson-dots" aria-label="Lessons"></ol>
+      <h2 id="lesson-title"></h2>
+      <div class="play-layout">
+        <div class="play-before">
+          <div class="lesson-card">
+            <p id="lesson-explanation"></p>
+            <p id="lesson-why" class="lesson-why" hidden><strong data-i18n>Why it matters:</strong> <span id="lesson-why-text"></span></p>
+          </div>
+          <p id="demo-caption" class="intro-caption" aria-live="polite" hidden></p>
+          <div id="lesson-task-card" class="task-card">
+            <span class="stone-icon black" aria-hidden="true"></span>
+            <div>
+              <span class="task-label" data-i18n>Your turn</span>
+              <p id="lesson-prompt" class="goal"></p>
+            </div>
+          </div>
+          <div id="quiz-options" class="quiz-options"></div>
+        </div>
+        <div class="play-board">
+          <div id="board-container"></div>
+          <p id="lesson-hint" class="problem-hint" aria-live="polite"></p>
+        </div>
+        <div class="play-after">
+          <div id="demo-controls" hidden>
+            <p id="demo-step" class="note"></p>
+            <div class="progress-bar"><div id="demo-progress" class="list-progress-fill"></div></div>
+            <div class="player-controls">
+              <button id="demo-previous" class="secondary" data-i18n>◀ Step back</button>
+              <button id="demo-pause" class="secondary" data-i18n>Pause</button>
+              <button id="demo-next" class="secondary" data-i18n>Step ▶</button>
+              <button id="demo-replay" class="secondary" data-i18n>Watch again</button>
+            </div>
+            <div class="choices">
+              <button id="demo-try" data-i18n>Now you try</button>
+            </div>
+          </div>
+          <div id="life-status" class="life-status" role="status" hidden>
+            <p id="life-text"></p>
+            <p id="life-space" class="note"></p>
+          </div>
+          <div id="lesson-result" class="problem-result" hidden>
+            <span id="lesson-seal" class="seal-wrap">
+              <span class="result-seal" aria-hidden="true"></span>
+            </span>
+            <p id="feedback" role="status"></p>
+          </div>
+          <div id="lesson-task-buttons" class="choices">
+            <button id="demo-watch" class="secondary small" hidden data-i18n>▶ Watch how it works</button>
+            <button id="previous-lesson-button" class="secondary small" data-i18n>Back</button>
+            <button id="reset-button" class="secondary small" data-i18n>Start over</button>
+            <button id="next-lesson-button" class="big-button" hidden data-i18n>Next lesson ▶</button>
+          </div>
+          <div id="lesson-mark" class="lesson-mark" role="group" aria-labelledby="lesson-mark-label">
+            <span id="lesson-mark-label" class="note" data-i18n>How did it go?</span>
+            <span class="mark-pills">
+              <button data-mark="finished" aria-pressed="false" data-i18n>✓ Done</button>
+              <button data-mark="understood" aria-pressed="false"><svg class="ink-icon" aria-hidden="true"><use href="#icon-got-it"/></svg> <span data-i18n>Got it</span></button>
+              <button data-mark="confused" aria-pressed="false"><svg class="ink-icon" aria-hidden="true"><use href="#icon-confused"/></svg> <span data-i18n>Confused</span></button>
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="course-done-screen" hidden>
+      <nav class="screen-nav">
+        <button class="secondary small back-to-welcome" data-i18n>◀ Home</button>
+      </nav>
+      <div class="done-hero">
+        <div class="done-stones" aria-hidden="true">
+          <span class="stone-icon black"></span><span class="stone-icon white"></span><span class="stone-icon black"></span><span class="stone-icon white"></span><span class="stone-icon black"></span>
+        </div>
+        <h2 id="course-done-title"></h2>
+        <p id="course-done-text"></p>
+      </div>
+      <h3 data-i18n>What to do next</h3>
+      <div class="next-step-cards">
+        <button id="first-game-button" class="next-step-card primary">
+          <span class="next-step-tag" data-i18n>Start here</span>
+          <span class="next-step-title" data-i18n>Play your first game (9×9)</span>
+          <span class="next-step-detail" data-i18n>A small board against the gentlest AI.</span>
+        </button>
+        <button id="next-course-button" class="next-step-card">
+          <span class="next-step-title" data-i18n>Techniques course</span>
+          <span class="next-step-detail" data-i18n>Eyes, ladders, nets, snapbacks, and capturing races.</span>
+        </button>
+        <button id="start-practice-button" class="next-step-card">
+          <span class="next-step-tag" data-i18n>Start here</span>
+          <span id="start-practice-title" class="next-step-title"></span>
+          <span class="next-step-detail" data-i18n>Short puzzles that use what you just learned.</span>
+        </button>
+      </div>
+    </section>
+    <div id="toast" class="toast" role="status" hidden></div>
+    <svg width="0" height="0" class="svg-defs" aria-hidden="true">
+      <defs>
+        <radialGradient id="robot-stone-shade" cx="35%" cy="28%" r="80%">
+          <stop offset="0" stop-color="#ffffff"/>
+          <stop offset="0.65" stop-color="#f3efe7"/>
+          <stop offset="1" stop-color="#d9d2c4"/>
+        </radialGradient>
+        <!-- The robot: a white Go stone with an antenna, a dark visor and green eyes (Lingxi's design, 2026-11-18). -->
+        <symbol id="robot-stone" viewBox="0 0 64 64">
+          <line x1="32" y1="9" x2="32" y2="3.5" stroke="#26221e" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="32" cy="3.5" r="3.2" fill="#3fa98a"/>
+          <circle cx="32" cy="35" r="26" fill="url(#robot-stone-shade)" stroke="#bdb5a6" stroke-width="0.8"/>
+          <rect x="14" y="22" width="36" height="22" rx="11" fill="#26221e"/>
+          <g class="robot-eyes">
+            <ellipse cx="24.5" cy="33" rx="4.2" ry="5" fill="#7fe0c2"/>
+            <ellipse cx="39.5" cy="33" rx="4.2" ry="5" fill="#7fe0c2"/>
+            <circle cx="26" cy="31" r="1.5" fill="#ffffff"/>
+            <circle cx="41" cy="31" r="1.5" fill="#ffffff"/>
+          </g>
+          <path d="M26 50 Q32 54.5 38 50" fill="none" stroke="#26221e" stroke-width="2.4" stroke-linecap="round"/>
+          <ellipse cx="15" cy="48" rx="3.4" ry="2.2" fill="#f2a7a0" opacity="0.75"/>
+          <ellipse cx="49" cy="48" rx="3.4" ry="2.2" fill="#f2a7a0" opacity="0.75"/>
+        </symbol>
+        <!-- Ink icons (Lingxi approved them, 2026-12-03): brush strokes in currentColor, so they follow the theme.
+             The ink-edge filter roughens the edges like ink soaking into paper. Preview: design/ink-icons.html. -->
+        <filter id="ink-edge" x="-15%" y="-15%" width="130%" height="130%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" seed="7" result="grain"/>
+          <feDisplacementMap in="SourceGraphic" in2="grain" scale="1.9" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+          <feGaussianBlur in="rough" stdDeviation="0.45" result="soft"/>
+          <feComponentTransfer in="soft"><feFuncA type="table" tableValues="0 0 0.9 1 1"/></feComponentTransfer>
+        </filter>
+        <!-- ⏱ Speed mode: an ensō-like dial, left open at the top right, with a button and two hands -->
+        <symbol id="icon-timer" viewBox="0 0 32 32">
+          <g filter="url(#ink-edge)" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23.2 11.2 A10.2 10.2 0 1 0 25.6 15.4" stroke-width="2.8"/>
+            <path d="M12.6 4.4 L19.4 4.2" stroke-width="2.6"/>
+            <path d="M16 4.6 L16 7.4" stroke-width="2"/>
+            <path d="M16 18.6 L16 12.2" stroke-width="2.4"/>
+            <path d="M16 18.6 L20.4 20.8" stroke-width="1.8"/>
+          </g>
+        </symbol>
+        <!-- ⚡ Blitz: one sharp stroke of lightning -->
+        <symbol id="icon-blitz" viewBox="0 0 32 32">
+          <path filter="url(#ink-edge)" d="M19 2.6 L8.4 18.2 L15.2 18 L12.6 29.4 L24.2 12.8 L17.2 13.2 Z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/>
+        </symbol>
+        <!-- 🐢 Slow: a tortoise, shell, head and feet -->
+        <symbol id="icon-slow" viewBox="0 0 32 32">
+          <g filter="url(#ink-edge)" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4.4 21.4 C4.8 11.6 22.6 11 23.8 21.4 Z" stroke-width="2.6"/>
+            <path d="M9.6 15.4 L11.8 21.2 M18.6 15.2 L16.4 21.2" stroke-width="1.5"/>
+            <path d="M23.4 19.6 C25 16.4 29.4 16.6 29 19.8 C28.8 21.4 26.6 21.8 24.4 21.4" stroke-width="2.2"/>
+            <path d="M8 21.8 L7 25.4 M20 21.8 L21.2 25.4" stroke-width="2.6"/>
+            <path d="M4.6 21.2 L2.4 22.6" stroke-width="1.8"/>
+          </g>
+          <circle cx="26.6" cy="18.6" r="0.9" fill="currentColor"/>
+        </symbol>
+        <!-- ⚙ Settings: a ring with six thick teeth around a small hole -->
+        <symbol id="icon-settings" viewBox="0 0 32 32">
+          <g filter="url(#ink-edge)" fill="none" stroke="currentColor" stroke-linecap="round">
+            <circle cx="16" cy="16" r="8" stroke-width="3"/>
+            <circle cx="16" cy="16" r="2.6" stroke-width="2.2"/>
+            <path d="M16 7.6 V4.4 M23.3 11.8 L26 10.2 M23.3 20.2 L26 21.8 M16 24.4 V27.6 M8.7 20.2 L6 21.8 M8.7 11.8 L6 10.2" stroke-width="4.4"/>
+          </g>
+        </symbol>
+        <!-- ♪ Music: a note with a flag -->
+        <symbol id="icon-music" viewBox="0 0 32 32">
+          <g filter="url(#ink-edge)">
+            <ellipse cx="11.4" cy="23.2" rx="4.6" ry="3.4" transform="rotate(-22 11.4 23.2)" fill="currentColor"/>
+            <path d="M15.4 22 L15.6 5.4 C19.6 7 24.4 8.6 22.6 15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+        </symbol>
+        <!-- 👁 Watch: an eye in two strokes, with a solid pupil -->
+        <symbol id="icon-watch" viewBox="0 0 32 32">
+          <g filter="url(#ink-edge)">
+            <path d="M2.8 16.4 C8.4 7.4 23.6 7.2 29.2 16 M3.4 16.6 C9 24.6 23 24.8 28.8 16.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="16" cy="16.2" r="4.6" fill="currentColor"/>
+          </g>
+        </symbol>
+        <!-- ✍ Practice: a calligraphy brush leaving a stroke -->
+        <symbol id="icon-practice" viewBox="0 0 32 32">
+          <g filter="url(#ink-edge)" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M27.4 3.2 L16.6 15.6" fill="none" stroke="currentColor" stroke-width="2.6"/>
+            <path d="M14.6 14.2 L18.6 17.6" fill="none" stroke="currentColor" stroke-width="2"/>
+            <path d="M15.4 16.4 C11.6 17.6 8.6 21 6.4 25.6 C11 24.6 15 22.4 17.4 18.6 Z" fill="currentColor" stroke="currentColor" stroke-width="1"/>
+            <path d="M4 29 C11 27.2 19 27.4 28.4 28.4" fill="none" stroke="currentColor" stroke-width="2"/>
+          </g>
+        </symbol>
+        <!-- 👍 Got it: a thumbs up -->
+        <symbol id="icon-got-it" viewBox="0 0 32 32">
+          <g filter="url(#ink-edge)" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12.6 14.4 L16.6 5.6 C18.6 4.8 20.8 6 20.2 8.8 L19.2 13.2 L26 13.2 C28.2 13.4 28.8 15.4 28.2 17.2 L26.2 25.4 C25.6 27.2 24.4 28 22.4 28 L12.6 28" stroke-width="2.4"/>
+            <path d="M5 14.4 H10.4 V28 H5" stroke-width="2.6"/>
+          </g>
+        </symbol>
+        <!-- ❓ Confused: a question mark in one stroke and a dot -->
+        <symbol id="icon-confused" viewBox="0 0 32 32">
+          <g filter="url(#ink-edge)">
+            <path d="M9.6 11 C9.4 4.4 22.6 3.6 22.4 10.6 C22.2 15.6 16 15.6 16.2 21" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="16.2" cy="27" r="2.3" fill="currentColor"/>
+          </g>
+        </symbol>
+        <!-- ✉ Send the code: an envelope -->
+        <symbol id="icon-letter" viewBox="0 0 32 32">
+          <g filter="url(#ink-edge)" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4.2 8.6 H27.6 V24.6 H4.4 Z" stroke-width="2.4"/>
+            <path d="M5 9.8 L16 18 L27 9.6" stroke-width="2"/>
+          </g>
+        </symbol>
+        <!-- 📘 Techniques course: an open book -->
+        <symbol id="icon-book" viewBox="0 0 32 32">
+          <g filter="url(#ink-edge)" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 9.4 C12.2 6.4 7.4 6.2 3 7.8 V25 C7.4 23.6 12.2 23.8 16 26.4 C19.8 23.8 24.6 23.6 29 25 V7.8 C24.6 6.2 19.8 6.4 16 9.4 V26" stroke-width="2.4"/>
+            <path d="M6.6 12 C8.6 11.6 10.6 11.8 12.4 12.6 M6.6 16 C8.6 15.6 10.6 15.8 12.4 16.6 M19.6 12.6 C21.4 11.8 23.4 11.6 25.4 12" stroke-width="1.3"/>
+          </g>
+        </symbol>
+        <!-- 📜 Rules of Go: a hanging scroll with three lines of writing -->
+        <symbol id="icon-scroll" viewBox="0 0 32 32">
+          <g filter="url(#ink-edge)" fill="none" stroke="currentColor" stroke-linecap="round">
+            <path d="M5.6 5.6 H26.4" stroke-width="3.6"/>
+            <path d="M7.6 26.6 H24.4" stroke-width="3.6"/>
+            <path d="M9 6 V26 M23 6 V26" stroke-width="1.8"/>
+            <path d="M19.2 10 V22 M16 10 V19.6 M12.8 10 V16.4" stroke-width="1.6"/>
+          </g>
+        </symbol>
+        <!-- 🌱 I'm new to Go: a sprout, two leaves on a stem -->
+        <symbol id="icon-sprout" viewBox="0 0 32 32">
+          <g filter="url(#ink-edge)" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 27.6 C16 22 15.8 18 16.2 13.8" fill="none" stroke="currentColor" stroke-width="2.6"/>
+            <path d="M15.8 17.4 C10.4 18 5.2 14.4 4.8 8.4 C10.8 8.2 15 11.6 15.8 17.4 Z" fill="currentColor"/>
+            <path d="M16.2 14.4 C17.4 8.4 22 5 28 5.6 C27.4 11.6 22.4 15.2 16.2 14.4 Z" fill="currentColor"/>
+            <path d="M7.4 28.4 C12.6 27.2 19.6 27.2 25 28.4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          </g>
+        </symbol>
+      </defs>
+    </svg>
+    <dialog id="tour" class="tour" aria-label="Page tour">
+      <div id="tour-spotlight" class="tour-spotlight"></div>
+      <svg class="tour-arrow-layer" aria-hidden="true">
+        <defs>
+          <marker id="tour-arrow-head" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 Z" class="tour-arrow-tip"/>
+          </marker>
+        </defs>
+        <path id="tour-arrow" class="tour-arrow" marker-end="url(#tour-arrow-head)"/>
+      </svg>
+      <div id="tour-card" class="tour-card">
+        <svg class="tour-robot" aria-hidden="true"><use href="#robot-stone"/></svg>
+        <div class="tour-bubble">
+          <p id="tour-text" aria-live="polite"></p>
+          <div class="tour-controls">
+            <span id="tour-count" class="note"></span>
+            <button id="tour-skip" class="link-button" data-i18n>Skip</button>
+            <button id="tour-back" class="secondary small" data-i18n>Back</button>
+            <button id="tour-next" class="small"></button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+    <button id="helper-button" class="helper-button" aria-expanded="false" aria-controls="helper-panel">
+      <span class="helper-button-label" data-i18n>Ask a question</span>
+      <svg class="helper-stone" aria-hidden="true"><use href="#robot-stone"/></svg>
+    </button>
+    <div id="helper-panel" class="helper-panel" role="dialog" aria-labelledby="helper-title" hidden>
+      <div class="helper-header">
+        <svg class="helper-avatar large" aria-hidden="true"><use href="#robot-stone"/></svg>
+        <div class="helper-title">
+          <h3 id="helper-title" data-i18n>Go helper robot</h3>
+          <p class="helper-subtitle"><span class="helper-online-dot" aria-hidden="true"></span><span data-i18n>Answers questions about Go</span></p>
+        </div>
+        <span class="helper-seal" lang="zh" aria-hidden="true" data-zh-only>问</span>
+        <button id="helper-close" class="helper-close" aria-label="Close">✕</button>
+      </div>
+      <div id="helper-messages" class="helper-messages" aria-live="polite">
+        <div class="helper-row assistant">
+          <svg class="helper-avatar" aria-hidden="true"><use href="#robot-stone"/></svg>
+          <p class="helper-message assistant" data-i18n>Hi! I answer questions about Go. Ask me anything, or tap a question below.</p>
+        </div>
+        <div id="helper-suggestions" class="helper-suggestions">
+          <button type="button" class="helper-chip" data-i18n>What is ko?</button>
+          <button type="button" class="helper-chip" data-i18n>How do I win?</button>
+          <button type="button" class="helper-chip" data-i18n>What is an eye?</button>
+        </div>
+      </div>
+      <form id="helper-form" class="helper-form">
+        <input id="helper-input" type="text" maxlength="500" autocomplete="off" aria-label="Your question about Go">
+        <button id="helper-send" type="submit" class="helper-send" aria-label="Ask">➤</button>
+      </form>
+    </div>
+  </main>
+  <script src="/static/i18n.js"></script>
+  <script src="/static/tour.js"></script>
+  <script src="/static/badges.js"></script>
+  <script src="/static/pet.js"></script>
+  <script src="/static/music.js"></script>
+  <script src="/static/sounds.js"></script>
+  <script src="/static/app.js"></script>
+  <script src="/static/matches.js"></script>
+  <script src="/static/helper.js"></script>
+</body>
+</html>

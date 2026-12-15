@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Ink icon "notebook", drawn for GoMind (design/ink-icons-game.html). Used as a CSS mask. -->
+  <defs>
+    <filter id="ink-edge" x="-15%" y="-15%" width="130%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" seed="7" result="grain"/>
+      <feDisplacementMap in="SourceGraphic" in2="grain" scale="1.9" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+      <feGaussianBlur in="rough" stdDeviation="0.45" result="soft"/>
+      <feComponentTransfer in="soft"><feFuncA type="table" tableValues="0 0 0.9 1 1"/></feComponentTransfer>
+    </filter>
+  </defs>
+    <g filter="url(#ink-edge)" fill="none" stroke="black" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9.4 4 H26.2 V28.2 H9.4 Z" stroke-width="2.4"/>
+      <path d="M6 8.4 H12 M6 13.6 H12 M6 18.8 H12 M6 24 H12" stroke-width="2.2"/>
+      <path d="M15 10.4 H22.6 M15 15.2 H22.6 M15 20 H20" stroke-width="1.5"/>
+    </g>
+</svg>

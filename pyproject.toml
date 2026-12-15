@@ -1,0 +1,5 @@
+[tool.pytest.ini_options]
+pythonpath = ["."]
+# Browser tests are slower and need Chrome; run them with: pytest -m browser
+addopts = '-m "not browser"'
+markers = ["browser: drives a real Chrome through the site (run with -m browser)"]

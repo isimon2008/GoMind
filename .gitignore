@@ -1,0 +1,29 @@
+*.iml
+.gradle
+/local.properties
+/.idea
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+node_modules/
+dist/
+.env
+xcuserdata/
+DerivedData/
+__pycache__/
+.venv/
+
+# KataGo engine and neural networks (large downloads, not source code)
+.katago-env/
+katago-models/
+katago-logs/
+instance/
+tools/
+
+# Session transcripts: kept out of git until they are checked for private information
+ai-logs/
+.env
+.env.*
+!.env.example

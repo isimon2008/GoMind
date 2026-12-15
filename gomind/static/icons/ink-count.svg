@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Ink icon "count", drawn for GoMind (design/ink-icons-game.html). Used as a CSS mask. -->
+  <defs>
+    <filter id="ink-edge" x="-15%" y="-15%" width="130%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" seed="7" result="grain"/>
+      <feDisplacementMap in="SourceGraphic" in2="grain" scale="1.9" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+      <feGaussianBlur in="rough" stdDeviation="0.45" result="soft"/>
+      <feComponentTransfer in="soft"><feFuncA type="table" tableValues="0 0 0.9 1 1"/></feComponentTransfer>
+    </filter>
+  </defs>
+    <g filter="url(#ink-edge)">
+      <path d="M5 5.4 H27 V26.6 H5 Z" fill="none" stroke="black" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M5.6 12 H26.4" fill="none" stroke="black" stroke-width="1.8"/>
+      <path d="M10.4 6 V26 M16 6 V26 M21.6 6 V26" fill="none" stroke="black" stroke-width="1"/>
+      <g fill="black">
+        <ellipse cx="10.4" cy="8.8" rx="2.6" ry="1.7"/><ellipse cx="16" cy="8.8" rx="2.6" ry="1.7"/><ellipse cx="21.6" cy="8.8" rx="2.6" ry="1.7"/>
+        <ellipse cx="10.4" cy="15.4" rx="2.6" ry="1.7"/><ellipse cx="10.4" cy="19.2" rx="2.6" ry="1.7"/>
+        <ellipse cx="16" cy="19.4" rx="2.6" ry="1.7"/><ellipse cx="16" cy="23.2" rx="2.6" ry="1.7"/>
+        <ellipse cx="21.6" cy="15.4" rx="2.6" ry="1.7"/><ellipse cx="21.6" cy="23.2" rx="2.6" ry="1.7"/>
+      </g>
+    </g>
+</svg>

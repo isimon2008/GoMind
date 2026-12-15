@@ -1,0 +1,885 @@
+"""定式 (joseki): standard corner sequences, with why each move is played.
+
+The moves come from data/joseki_lines.json, made by scripts/generate_joseki.py with
+KataGo's search, so every move is one KataGo considers best (or within a point of it).
+The explanations below are written by hand. All joseki are shown in the top-right corner.
+"""
+
+import json
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from gomind.engine import point_from_gtp
+
+LINES_FILE = Path(__file__).parent / "data" / "joseki_lines.json"
+LEVELS = ["beginner", "basic", "advanced"]
+FAMILIES = {
+    "star": (
+        "Star point",
+        "The star point (4-4) takes the corner in one move and faces both sides and the center. "
+        "It is fast, but it leaves the 3-3 point open, so the opponent can still invade the corner.",
+    ),
+    "komoku": (
+        "Small point",
+        "The small point (3-4) holds the corner more firmly than the star point and leans toward one side. "
+        "The opponent usually approaches from the open side.",
+    ),
+    "mokuhazushi": (
+        "5-3 point",
+        "The 5-3 point is far from the edge on one side and aims at influence. It leaves the corner open, so the "
+        "opponent usually takes the corner while the 5-3 player builds a wall.",
+    ),
+    "three_three": (
+        "3-3 point",
+        "The 3-3 point makes the corner safe at once, but it is low: the opponent can build a wall outside it.",
+    ),
+}
+VIEW = {"x0": 9, "y0": 0, "x1": 18, "y1": 9}  # every joseki is played in the top-right corner
+
+
+Text = tuple[str, str]  # (English, Chinese)
+
+
+@dataclass(frozen=True)
+class Joseki:
+    key: str
+    family: str
+    level: str
+    name: Text
+    idea: Text  # when to choose this joseki
+    summary: Text  # the result, and why it is fair
+    notes: tuple[Text, ...]  # why each move is played, in order
+    moves: tuple = field(default=())
+
+
+# Each text is (English, Chinese). The Chinese is registered with the translations below.
+JOSEKI_TEXT = [
+    Joseki(
+        'star_low_approach_knight', 'star', 'beginner',
+        name=("Low approach, knight's move answer", '小飞挂角，小飞守角'),
+        idea=("Choose this calm joseki when you want the corner and the top side without a fight. White's base on the right is solid, so do not plan to attack it later.", '想要角和上边、又不想打架时，就选这个平稳的定式。白棋在右边的根据地很坚实，以后不要打算攻击它。'),
+        summary=('Black keeps the corner and the top side; White has a settled base on the right side. Both sides are safe, so either can now play elsewhere.', '黑棋保住了角和上边；白棋在右边有了安定的根据地。双方都安全，接下来都可以脱先。'),
+        notes=(
+            ('Black takes the star point (4-4). In one move it claims the corner and faces both the top and the right side, and being on the fourth line it also reaches toward the center. Its weakness: the 3-3 point underneath is still empty, so the corner is not completely secure.',
+             '黑棋占星位。一手棋就占住了角，同时面向上边和右边；它在四线上，也伸向中央。它的弱点是下面的三三还空着，所以角并不完全安全。'),
+            ("White approaches low, with a knight's move on the third line. The approach stops Black from enclosing the corner and claims a share of the right side. 'Low' means third line: it aims at a base and territory, while a high approach on the fourth line would aim at the center.",
+             '白棋在三线小飞低挂。挂角阻止黑棋守角，并分走右边。“低”指三线：目的是根据地和实地；四线的高挂则面向中央。'),
+            ("Black answers with a knight's move toward the top. It does three jobs at once: it stops White from sliding into the corner along the top, it makes the corner Black's, and it starts claiming the top side. Black chooses the top because White has already taken a share of the right side.",
+             '黑棋向上边小飞守角，一手棋做了三件事：阻止白棋沿上边滑进角里，把角变成黑棋的，并开始占上边。黑棋选择上边，是因为右边已经被白棋分走了一部分。'),
+            ('White extends two spaces down the right side. A single stone near a strong enemy can be attacked; after this extension White has a base. Two spaces is the classic distance for a third-line stone: Black cannot cut the stones apart, and there is room to make eyes between them.',
+             '白棋沿右边拆二。孤零零的一颗子靠近对方强棋会被攻击；拆二以后白棋就有了根据地。三线上的子拆二是经典的距离：黑棋切不断，中间又有做眼的空间。'),
+        ),
+    ),
+    Joseki(
+        'komoku_low_approach', 'komoku', 'beginner',
+        name=('Small point, diagonal answer', '小目，小尖守角'),
+        idea=('Use this when you want a corner that will never need another move, for example when other parts of the board are more urgent.', '想要一个以后永远不用再补的角时就用它，比如棋盘上别的地方更急的时候。'),
+        summary=("Black's corner is completely secure. White usually extends along the top side later to settle its stone; Black can play elsewhere because nothing in the corner is weak.", '黑角已经完全安全。白棋之后通常会沿上边拆边来安定这颗子；黑棋角上没有弱点，可以脱先。'),
+        notes=(
+            ('Black takes the small point (3-4). On the third line it holds the corner more firmly than the star point, and it leans toward the top side, which is where the opponent usually approaches.',
+             '黑棋占小目。它在三线上，比星位更牢地守住角，并偏向上边，对方通常也从上边挂角。'),
+            ("White approaches with a knight's move on the third line from the top. This is the most common approach: it takes away Black's top side and prepares a base there. Approaching from the right would run into Black's strong side.",
+             '白棋从上边在三线小飞挂角，这是最常见的挂法：它分走黑棋的上边，并准备在那里建立根据地。从右边挂会碰到黑棋坚实的一侧。'),
+            ("Black plays a diagonal move (a kosumi). It is slow but extremely solid: there is no weakness in the corner at all, White can no longer get underneath Black's stones, and Black keeps watching the right side. The price is speed: Black plays a small move and lets White settle on the top side.",
+             '黑棋小尖。这手棋虽慢但极其坚实：角上完全没有弱点，白棋再也钻不到黑子下面，黑棋还照顾着右边。代价是速度：黑棋下了一手较小的棋，让白棋在上边安定。'),
+        ),
+    ),
+    Joseki(
+        'star_three_three', 'star', 'beginner',
+        name=('3-3 invasion', '点三三'),
+        idea=('This is the most common joseki in modern Go. As Black, block from the side where your other stones are, so your new wall works together with them.', '这是现代围棋最常见的定式。执黑时，要从自己其他棋子所在的一侧挡，让新的厚势和它们配合。'),
+        summary=('White lives in the corner with a small territory; Black gets an outside wall facing the center and the right side. Use the wall to build a framework or to attack later.', '白棋在角上做活，得到一小块实地；黑棋得到面向中央和右边的外势。可以用厚势形成模样，或者以后用来攻击。'),
+        notes=(
+            ('Black takes the star point (4-4). In one move it claims the corner and faces both the top and the right side, and being on the fourth line it also reaches toward the center. Its weakness: the 3-3 point underneath is still empty, so the corner is not completely secure.',
+             '黑棋占星位。一手棋就占住了角，同时面向上边和右边；它在四线上，也伸向中央。它的弱点是下面的三三还空着，所以角并不完全安全。'),
+            ("White invades at the 3-3 point, right under Black's star-point stone. AI showed that this invasion is good even early in the game: White takes the corner's territory directly and lives small, while Black gets outside strength. The star point's weakness is exactly this point.",
+             '白棋点三三，直接钻到黑棋星位子的下面。AI 证明了即使在开局阶段点三三也是好棋：白棋直接拿走角上的实地并小活，黑棋得到外势。星位的弱点正是这个点。'),
+            ("Black blocks under the invader, so White cannot crawl down the right side. Choosing the side to block from is the key decision in this joseki: block so that the wall you will build faces where you want to play. Here it faces the right side, toward Black's stone in the lower right.",
+             '黑棋在下面挡住，不让白棋沿右边爬出去。从哪一边挡是这个定式里最关键的决定：要让将来形成的厚势面向你想发展的方向。这里它面向右边，朝着黑棋右下角的子。'),
+            ("White turns along the top, next to Black's star-point stone. White needs room for two eyes, and the top side is the only open direction left.",
+             '白棋沿上边紧贴黑子长出。白棋需要做两只眼的空间，而上边是唯一还开着的方向。'),
+            ("Black extends solidly to the left. A hane is also possible, but this solid move leaves no cutting points and keeps White low on the edge. Black's three stones now form a strong wall.",
+             '黑棋向左坚实地长。扳也可以，但这手坚实的棋没有任何断点，并把白棋压在边上。黑棋的三颗子现在形成了坚实的厚势。'),
+            ("White slides along the second line with a knight's move. This gives the corner group enough room for two eyes: White is alive and the joseki ends. Black may now play elsewhere first.",
+             '白棋在二线小飞滑出。这让角上的白棋有足够的空间做两只眼：白棋活了，定式结束。黑棋可以先到别处下。'),
+        ),
+    ),
+    Joseki(
+        'three_three_shoulder', 'three_three', 'basic',
+        name=('3-3 point, shoulder hit', '三三，尖冲'),
+        idea=('White chooses this when it wants influence, for example to build a framework on the right side. Black gets secure points in exchange.', '白棋想要外势时选择它，比如要在右边形成模样。作为交换，黑棋得到确实的实地。'),
+        summary=('A classic trade: Black takes secure territory in the corner and along the top; White builds a wall facing the right side and the center. Neither side is weak, so the game moves elsewhere.', '经典的转换：黑棋得到角上和上边的确实实地；白棋筑起面向右边和中央的厚势。双方都没有弱点，接下来转向别处。'),
+        notes=(
+            ('Black takes the 3-3 point. The corner is safe in a single move and cannot be invaded. The cost: the stone is low, so it does not reach far toward the center.',
+             '黑棋占三三。一手棋角就安全了，无法被点入。代价是这颗子位置低，伸不到中央去。'),
+            ("White plays a shoulder hit, diagonally above and outside Black's stone. White does not try to take the corner; it presses Black low and aims to build a wall facing the center.",
+             '白棋在黑子斜上方尖冲。白棋不打算拿角，而是把黑棋压在低位，目标是筑起面向中央的厚势。'),
+            ("Black pushes along the third line. Staying low is fine near the corner, as long as Black gains something: each push adds to Black's territory on the top side.",
+             '黑棋沿三线爬。在角附近处于低位没关系，只要有所收获：每爬一手，上边的实地就多一点。'),
+            ('White extends along the fourth line, always one line above Black. Fourth-line stones face the center: White is trading territory for influence.',
+             '白棋沿四线长，始终比黑棋高一路。四线的子面向中央：白棋在用实地换外势。'),
+            ("Black pushes once more. Two pushes give Black a solid strip of territory; pushing many more times would only make White's wall stronger.",
+             '黑棋再爬一手。爬两手就让黑棋得到一条坚实的实地；再多爬只会让白棋的厚势更强。'),
+            ('White extends again and the shape is complete: White has a strong wall facing the right side and the center, and Black has the corner and the top. Black usually plays elsewhere now.',
+             '白棋再长，棋形完成：白棋有面向右边和中央的坚实厚势，黑棋有角和上边。黑棋通常此时脱先。'),
+        ),
+    ),
+    Joseki(
+        'komoku_attach', 'komoku', 'basic',
+        name=('Small point, attach and extend', '小目，托退'),
+        idea=('Choose this when you want a simple, solid corner. It is easy to remember and leaves no complications.', '想要一个简单、坚实的角时就选它。它容易记住，也没有复杂的变化。'),
+        summary=("Black has a solid corner and right side; White has a light, wide position along the top. White's base is thin, so Black may later invade or press it.", '黑棋的角和右边很坚实；白棋在上边的位置轻灵而宽广。白棋的根据地较薄，黑棋以后可以打入或压迫它。'),
+        notes=(
+            ('Black takes the small point (3-4). On the third line it holds the corner more firmly than the star point, and it leans toward the top side, which is where the opponent usually approaches.',
+             '黑棋占小目。它在三线上，比星位更牢地守住角，并偏向上边，对方通常也从上边挂角。'),
+            ("White approaches with a knight's move on the third line from the top. This is the most common approach: it takes away Black's top side and prepares a base there. Approaching from the right would run into Black's strong side.",
+             '白棋从上边在三线小飞挂角，这是最常见的挂法：它分走黑棋的上边，并准备在那里建立根据地。从右边挂会碰到黑棋坚实的一侧。'),
+            ("Black attaches beside White's stone. Contact makes White answer at once, and it lets Black settle the corner quickly and simply: Black will draw back and take the corner and the right side.",
+             '黑棋托在白子旁边。接触战逼白棋马上应对，也让黑棋能迅速简明地安定角部：接下来黑棋退，拿下角和右边。'),
+            ('White stands up toward the center. If White bent underneath instead, Black could cut; standing up is the safe answer and avoids being pressed low against the edge.',
+             '白棋向中央立起。如果白棋改为在下面扳，黑棋就可以断；立起是安全的应法，也避免被压在边上的低位。'),
+            ("Black extends down the right side. Now the corner is completely Black's and Black also has a share of the right side, with no weaknesses.",
+             '黑棋沿右边拆。现在角完全属于黑棋，黑棋还分到了右边的一部分，而且没有弱点。'),
+            ('White extends far along the top side. Its stones stand on the third and fourth lines, so they can extend widely. The far extension claims a big area but is thin, so Black may later invade in between.',
+             '白棋沿上边大拆。白棋的子在三线和四线上，可以拆得很宽。大拆占了很大的区域，但比较薄，黑棋以后可能打入其中。'),
+        ),
+    ),
+    Joseki(
+        'star_low_approach_attach', 'star', 'basic',
+        name=('Low approach, attach on top', '小飞挂角，压'),
+        idea=('Choose this when you want to take the corner and the top quickly and do not mind White building strength on the right side.', '想迅速拿下角和上边、又不介意白棋在右边变强时，就选它。'),
+        summary=('Black takes the corner and the top side; White builds a solid group facing the center and the right side. Both groups are settled.', '黑棋得到角和上边；白棋形成面向中央和右边的坚实棋形。双方都已安定。'),
+        notes=(
+            ('Black takes the star point (4-4). In one move it claims the corner and faces both the top and the right side, and being on the fourth line it also reaches toward the center. Its weakness: the 3-3 point underneath is still empty, so the corner is not completely secure.',
+             '黑棋占星位。一手棋就占住了角，同时面向上边和右边；它在四线上，也伸向中央。它的弱点是下面的三三还空着，所以角并不完全安全。'),
+            ("White approaches low, with a knight's move on the third line. The approach stops Black from enclosing the corner and claims a share of the right side. 'Low' means third line: it aims at a base and territory, while a high approach on the fourth line would aim at the center.",
+             '白棋在三线小飞低挂。挂角阻止黑棋守角，并分走右边。“低”指三线：目的是根据地和实地；四线的高挂则面向中央。'),
+            ("Black attaches on top of White's approach stone. The attachment is severe: White must answer, and Black uses the exchange to keep White away from the corner and push it toward the side.",
+             '黑棋压在白棋挂角子的上面。这手压很严厉：白棋必须应，黑棋借这个交换把白棋挡在角外，并赶向边上。'),
+            ('White adds a stone beside its approach stone, toward the center. With two stones White has good shape and cannot be swallowed, and the stones face the center.',
+             '白棋在挂角子旁边朝中央再下一子。有了两颗子，白棋形状很好，不会被吃掉，而且面向中央。'),
+            ("Black extends along the top. The corner and the top side are now firmly Black's, and White cannot spread along the top.",
+             '黑棋沿上边拆。角和上边现在牢牢属于黑棋，白棋也无法沿上边扩张。'),
+            ("White extends down the right side below its stones, making a base. White's group is now safe and faces the center.",
+             '白棋在自己的子下面沿右边拆，建立根据地。白棋现在很安全，并面向中央。'),
+        ),
+    ),
+    Joseki(
+        'komoku_high_approach', 'komoku', 'advanced',
+        name=('High approach, undercut', '一间高挂，托退'),
+        idea=('A very common answer to the high approach. Choose it as Black when you prefer secure points; White will get influence in return.', '这是应对高挂最常见的下法之一。执黑想要确实的实地时就选它；作为回报，白棋会得到外势。'),
+        summary=('Black gets the corner and the right side; White gets a strong wall and a wide position along the top. A balanced result, typical of the high approach: territory for Black, influence for White.', '黑棋得到角和右边；白棋得到坚实的厚势和上边宽广的位置。这是高挂的典型结果，双方两分：黑取实地，白取外势。'),
+        notes=(
+            ('Black takes the small point (3-4). On the third line it holds the corner more firmly than the star point, and it leans toward the top side, which is where the opponent usually approaches.',
+             '黑棋占小目。它在三线上，比星位更牢地守住角，并偏向上边，对方通常也从上边挂角。'),
+            ("White approaches high, on the fourth line one space from Black's stone. A high approach is about the center: Black cannot easily press it low, but it leaves the corner and the edge to Black.",
+             '白棋在四线一间高挂。高挂着眼于中央：黑棋不容易把它压低，但它把角和边让给了黑棋。'),
+            ("Black undercuts, attaching below White's stone on the third line. This takes the territory along the top edge and makes White decide which way to go.",
+             '黑棋在三线托，钻到白子下面。这样拿下上边的实地，并迫使白棋决定往哪边走。'),
+            ("White plays a hane, bending around Black's stone to block the top side. White keeps Black low and builds toward the left.",
+             '白棋扳，绕过黑子挡住上边。白棋把黑棋压在低位，并向左发展。'),
+            ("Black draws back and connects. Black's stones are now solid with no cutting points, and the corner is completely Black's.",
+             '黑棋退，连在一起。黑棋的子现在坚实、没有断点，角完全属于黑棋。'),
+            ('White connects solidly behind its hane. Without this move Black could cut there and attack the separated white stones.',
+             '白棋在扳的后面坚实地补一手。如果不补，黑棋就能在那里断，攻击被分开的白子。'),
+            ("Black extends down the right side, building a base and claiming the right side. Black's group is settled.",
+             '黑棋沿右边拆，建立根据地并占据右边。黑棋已经安定。'),
+            ('White extends along the top side from its wall. A strong wall can extend far without fear of attack, so White claims a wide area.',
+             '白棋从厚势沿上边拆。坚实的厚势可以放心大拆，不怕被攻击，所以白棋占据了宽广的区域。'),
+        ),
+    ),
+    Joseki(
+        'star_low_approach_jump', 'star', 'basic',
+        name=('Low approach, one-space jump', '小飞挂角，一间跳'),
+        idea=('Choose this when the top side matters more to you than the corner. Black builds a framework along the top, and White settles small on the right.', '当上边对你比角更重要时选择它。黑棋沿上边形成模样，白棋在右边小小地安定。'),
+        summary=('Black has a wide position along the top and a strong corner; White has taken a little of the corner and has a base on the right side. Both are settled.', '黑棋在上边有宽广的位置，角也很坚实；白棋拿走了角上的一点实地，并在右边有了根据地。双方都已安定。'),
+        notes=(
+            ('Black takes the star point (4-4). In one move it claims the corner and faces both the top and the right side, and being on the fourth line it also reaches toward the center. Its weakness: the 3-3 point underneath is still empty, so the corner is not completely secure.',
+             '黑棋占星位。一手棋就占住了角，同时面向上边和右边；它在四线上，也伸向中央。它的弱点是下面的三三还空着，所以角并不完全安全。'),
+            ("White approaches low, with a knight's move on the third line. The approach stops Black from enclosing the corner and claims a share of the right side. 'Low' means third line: it aims at a base and territory, while a high approach on the fourth line would aim at the center.",
+             '白棋在三线小飞低挂。挂角阻止黑棋守角，并分走右边。“低”指三线：目的是根据地和实地；四线的高挂则面向中央。'),
+            ("Black jumps one space along the top side. This builds toward the top faster than a knight's move, but it leaves a small gap between Black's two stones and does not protect the corner as well.",
+             '黑棋沿上边一间跳。它比小飞更快地向上边发展，但两颗黑子之间留下了一点空隙，守角也没有小飞那么牢。'),
+            ("White peeps at the gap between Black's stones, threatening to cut them apart. A peep is a forcing move: it is too dangerous for Black to ignore.",
+             '白棋在黑子之间的空隙处刺，威胁要把它们切断。刺是先手：黑棋不能不理。'),
+            ("Black connects the two stones. Now Black's stones are solid and face the top side, and White's peeping stone has helped White build a little strength.",
+             '黑棋把两颗子连上。现在黑棋坚实地面向上边，白棋刺的那颗子也帮白棋增加了一点力量。'),
+            ("White slides into the corner along the second line, taking some of the corner's territory. Because Black chose to jump instead of protecting the corner, this point is open to White.",
+             '白棋沿二线滑进角里，拿走角上的一部分实地。因为黑棋选择了跳而不是守角，这个点对白棋是开放的。'),
+            ("Black blocks, so White cannot go further into the corner. The rest of the corner stays Black's.",
+             '黑棋挡住，不让白棋继续深入角里。角的其余部分仍然属于黑棋。'),
+            ("White extends down the right side to make a base for its stones. White's group is now safe.",
+             '白棋沿右边拆，为自己的子建立根据地。白棋现在安全了。'),
+        ),
+    ),
+    Joseki(
+        'star_two_space_high_pincer', 'star', 'advanced',
+        name=('Two-space high pincer, 3-3 invasion', '二间高夹，点三三'),
+        idea=("Choose the pincer when you want to attack the approaching stone and build strength on the right side. White's best answer is to take the corner, so be ready to give it up for a wall.", '想攻击挂角的子、并在右边取势时选择夹击。白棋最好的应法是拿角，所以要准备用角去换厚势。'),
+        summary=("White lives in the corner and along the top; Black gets a strong wall that works with the pincer stone, and White's approach stone on the right is cut off and weak. A fair trade of corner for strength.", '白棋在角上和上边活棋；黑棋得到和夹击子配合的坚实厚势，白棋右边挂角的那颗子被切断、变得很弱。这是用角换取厚势的公平交换。'),
+        notes=(
+            ('Black takes the star point (4-4). In one move it claims the corner and faces both the top and the right side, and being on the fourth line it also reaches toward the center. Its weakness: the 3-3 point underneath is still empty, so the corner is not completely secure.',
+             '黑棋占星位。一手棋就占住了角，同时面向上边和右边；它在四线上，也伸向中央。它的弱点是下面的三三还空着，所以角并不完全安全。'),
+            ("White approaches low, with a knight's move on the third line. The approach stops Black from enclosing the corner and claims a share of the right side. 'Low' means third line: it aims at a base and territory, while a high approach on the fourth line would aim at the center.",
+             '白棋在三线小飞低挂。挂角阻止黑棋守角，并分走右边。“低”指三线：目的是根据地和实地；四线的高挂则面向中央。'),
+            ("Black pincers two spaces below White's stone, on the fourth line (a high pincer). Instead of defending the corner, Black attacks: White's stone now has no room to make a base on the right side.",
+             '黑棋在白子下面隔两路的四线夹击（二间高夹）。黑棋不守角而是进攻：白棋这颗子在右边已经没有拆边做根据地的空间了。'),
+            ("White invades at the 3-3 point. Instead of running away with the pinced stone, White counterattacks by taking Black's corner; the stone outside can later help or be given up.",
+             '白棋点三三。白棋不带着被夹的子逃跑，而是反击，去拿黑棋的角；外面那颗子以后可以策应，也可以放弃。'),
+            ("Black blocks between the invader and White's outside stone. This is the side of the pincer: Black's wall will now work with its pincer stone, and the two white groups are kept apart.",
+             '黑棋在点角的子和白棋外面那颗子之间挡住。这是夹击子的一侧：黑棋的厚势会和夹击子配合，而且两块白棋被分开了。'),
+            ('White crawls along the top side. Its corner group is now cut off from the outside stone, so it must make two eyes in the corner by itself, and it needs more room to do that.',
+             '白棋沿上边爬。角上的白棋已经和外面的子分开，必须自己在角上做出两只眼，所以需要更多的空间。'),
+            ("Black extends solidly along the fourth line. This keeps White low on the edge, and Black's wall has no cutting point that White could use later.",
+             '黑棋沿四线坚实地长。这样把白棋压在边上的低位，黑棋的墙也没有以后能被白棋利用的断点。'),
+            ("White plays a hane along the edge, under Black's blocking stone. White tries two things at once: to link up with its outside stone, and to make its eye space in the corner wider.",
+             '白棋沿边在黑棋挡住的子下面扳。白棋想同时做到两件事：和外面的子连上，并扩大角上的眼位。'),
+            ("Black blocks the hane. White's corner and its outside stone stay separated.",
+             '黑棋挡住白棋的扳。白棋角上的棋和外面的子仍然被分开。'),
+            ('White connects to remove the cutting point in its corner shape. Without it, Black could cut and capture the stones on the edge.',
+             '白棋连上，消除角上棋形的断点。如果不连，黑棋就能断吃边上的子。'),
+            ("Black connects solidly too. Now White's approach stone on the right side is cut off for good and has very few liberties.",
+             '黑棋也坚实地连上。现在白棋右边挂角的那颗子被彻底切断，气也很少。'),
+            ("White slides along the top side with a knight's move. Now the corner group has enough room to make two eyes, so White is alive and the joseki ends.",
+             '白棋在上边小飞滑出。现在角上的白棋有足够的空间做两只眼，白棋活了，定式结束。'),
+        ),
+    ),
+    Joseki(
+        'star_three_three_top', 'star', 'beginner',
+        name=('3-3 invasion, blocking from the top', '点三三，从上边挡'),
+        idea=('Block from the top when your other stones are on the top side, or when you want to build there. Compare it with the other 3-3 joseki: the moves are mirror images, but the wall faces a different side.', '当你的其他棋子在上边、或者你想在上边发展时，就从上边挡。和另一个点三三定式比较：两者的下法左右对称，但厚势面向的方向不同。'),
+        summary=("White lives in the corner; Black's wall now faces the top side and the center. In this position Black's other stone is in the lower right, so blocking from the right would work better with it: always check where your stones are before you choose.", '白棋在角上活棋；黑棋的厚势面向上边和中央。在这个局面里黑棋的另一颗子在右下角，所以从右边挡和它配合得更好：选择之前一定要看看自己的子在哪里。'),
+        notes=(
+            ('Black takes the star point (4-4). In one move it claims the corner and faces both the top and the right side, and being on the fourth line it also reaches toward the center. Its weakness: the 3-3 point underneath is still empty, so the corner is not completely secure.',
+             '黑棋占星位。一手棋就占住了角，同时面向上边和右边；它在四线上，也伸向中央。它的弱点是下面的三三还空着，所以角并不完全安全。'),
+            ("White invades at the 3-3 point, right under Black's star-point stone. AI showed that this invasion is good even early in the game: White takes the corner's territory directly and lives small, while Black gets outside strength. The star point's weakness is exactly this point.",
+             '白棋点三三，直接钻到黑棋星位子的下面。AI 证明了即使在开局阶段点三三也是好棋：白棋直接拿走角上的实地并小活，黑棋得到外势。星位的弱点正是这个点。'),
+            ("Black blocks from the top, between the invader and the top side. Black's future wall will face the top side and the center instead of the right side.",
+             '黑棋从上边挡，挡在点角的子和上边之间。黑棋将来的厚势会面向上边和中央，而不是右边。'),
+            ("White turns down the right side, next to Black's stone, to get room for two eyes. The right side is now the only open direction.",
+             '白棋沿右边紧贴黑子长出，争取做两只眼的空间。现在右边是唯一开着的方向。'),
+            ("Black extends solidly downward. There is no cutting point in Black's wall, and White stays low on the right edge.",
+             '黑棋向下坚实地长。黑棋的墙没有断点，白棋被压在右边的低位。'),
+            ("White slides down the right side on the second line with a knight's move. Now the corner group has enough room to live, and the joseki ends.",
+             '白棋在右边二线小飞滑出。现在角上的白棋有足够的空间活棋，定式结束。'),
+        ),
+    ),
+    Joseki(
+        'star_high_approach_knight', 'star', 'beginner',
+        name=("High approach, knight's move answer", '一间高挂，小飞守角'),
+        idea=('A simple, solid answer to a high approach. Choose it when you want to keep the corner and the top side without complications.', '应对高挂简单而坚实的下法。想不复杂地保住角和上边时就选它。'),
+        summary=("Black secures the corner and the top side. White's high stone faces the center and the right side; White usually extends down the right side later, or plays elsewhere first.", '黑棋守住了角和上边。白棋的高位子面向中央和右边；白棋之后通常会沿右边拆，或者先下别处。'),
+        notes=(
+            ('Black takes the star point (4-4). In one move it claims the corner and faces both the top and the right side, and being on the fourth line it also reaches toward the center. Its weakness: the 3-3 point underneath is still empty, so the corner is not completely secure.',
+             '黑棋占星位。一手棋就占住了角，同时面向上边和右边；它在四线上，也伸向中央。它的弱点是下面的三三还空着，所以角并不完全安全。'),
+            ("White approaches high, one space below Black's stone, on the fourth line. A high approach aims at the center and the right side rather than at territory: Black cannot easily press it low, but it leaves more room in the corner for Black.",
+             '白棋在黑子下面隔一路的四线高挂。高挂着眼于中央和右边，而不是实地：黑棋不容易把它压低，但它给黑棋在角上留下了更多空间。'),
+            ("Black answers with a knight's move toward the top. It keeps the corner Black's and claims the top side, and White's high stone cannot easily slide into the corner.",
+             '黑棋向上边小飞守角。它保住了角并占据上边，白棋高位的子也不容易滑进角里。'),
+        ),
+    ),
+    Joseki(
+        'komoku_one_space_high_pincer', 'komoku', 'basic',
+        name=('Small point, one-space high pincer', '小目，一间高夹'),
+        idea=("Choose the pincer when you want to attack White's stone instead of letting it settle, especially when you have stones nearby that can join the attack.", '不想让白棋安定、想攻击它时就选择夹击，尤其是附近有你的子可以配合进攻的时候。'),
+        summary=("Both sides jumped toward the center: White's stones escaped, and Black's corner and right side became stronger. The fight may continue later in the center.", '双方都向中央跳：白棋的子逃了出去，黑棋的角和右边也变得更强。之后战斗可能在中央继续。'),
+        notes=(
+            ('Black takes the small point (3-4). On the third line it holds the corner more firmly than the star point, and it leans toward the top side, which is where the opponent usually approaches.',
+             '黑棋占小目。它在三线上，比星位更牢地守住角，并偏向上边，对方通常也从上边挂角。'),
+            ("White approaches with a knight's move on the third line from the top. This is the most common approach: it takes away Black's top side and prepares a base there. Approaching from the right would run into Black's strong side.",
+             '白棋从上边在三线小飞挂角，这是最常见的挂法：它分走黑棋的上边，并准备在那里建立根据地。从右边挂会碰到黑棋坚实的一侧。'),
+            ("Black pincers one space away, on the fourth line. White's stone can no longer extend along the top side to make a base, so it has to find another way to stay alive.",
+             '黑棋隔一路在四线夹击。白棋这颗子再也无法沿上边拆边做根据地，只能另找活路。'),
+            ('White jumps toward the center with a one-space jump. When a stone cannot make a base on the side, running into the open center is the safest way out.',
+             '白棋向中央一间跳。当一颗子无法在边上做根据地时，跑向开阔的中央是最安全的出路。'),
+            ("Black jumps too, beside White's stones. This keeps White from coming down the right side, protects the corner, and keeps White's group under pressure.",
+             '黑棋也在白子旁边跳。这样不让白棋向右边发展，守住了角，也让白棋继续受到压迫。'),
+        ),
+    ),
+    Joseki(
+        'mokuhazushi_approach', 'mokuhazushi', 'basic',
+        name=('5-3 point, small point approach', '目外，小目挂'),
+        idea=('The 5-3 point is about influence. Choose this when you want a wall facing the top side and the center, and are happy to let White have the corner.', '目外着眼于外势。想要一道面向上边和中央的厚势、并愿意让白棋拿角时就选它。'),
+        summary=('White takes the corner and a base on the right side; Black gets a strong wall facing the top side and the center. Territory for White, influence for Black.', '白棋拿到角和右边的根据地；黑棋得到面向上边和中央的坚实厚势。白取实地，黑取外势。'),
+        notes=(
+            ('Black takes the 5-3 point. It is far from the edge on one side, so it aims at influence toward the top side and the center rather than at the corner itself.',
+             '黑棋占目外。它在一边离边较远，所以目标是面向上边和中央的外势，而不是角本身。'),
+            ("White approaches at the small point underneath, taking the corner. The 5-3 point leaves this point open, so White can claim the corner's territory at once.",
+             '白棋在下面的小目挂角，拿走角。目外没有守住这个点，所以白棋可以马上占据角上的实地。'),
+            ("Black plays a diagonal move above White's stone. It presses White low against the edge: White can only extend along the third line, while Black starts building a wall above it.",
+             '黑棋在白子上方斜着下一手，把白棋压在边上的低位：白棋只能沿三线长，而黑棋在它上面开始筑墙。'),
+            ('White extends down the right side on the third line. A single stone in the corner would be too small to live safely, so White makes room for a base along the side.',
+             '白棋在三线沿右边长。角上只有一颗子太小，不能安全地活，所以白棋沿边为根据地争取空间。'),
+            ("Black extends alongside, always one line above White. Each move makes Black's wall longer and stronger.",
+             '黑棋在旁边跟着长，始终比白棋高一路。每一手都让黑棋的墙更长更强。'),
+            ("White extends once more and has a solid base on the right side. Black's wall now faces the top side and the center, and both sides can play elsewhere.",
+             '白棋再长一手，在右边有了坚实的根据地。黑棋的厚势面向上边和中央，双方都可以脱先了。'),
+        ),
+    ),
+]
+
+
+def shared_note(key: str, index: int) -> Text:
+    """A move explanation already written for another joseki that starts the same way."""
+    return next(entry for entry in JOSEKI_TEXT if entry.key == key).notes[index]
+
+
+STAR_POINT = shared_note("star_low_approach_knight", 0)
+SMALL_POINT = shared_note("komoku_low_approach", 0)
+LOW_APPROACH_FROM_TOP = shared_note("komoku_low_approach", 1)
+DIAGONAL_ANSWER = shared_note("komoku_low_approach", 2)
+HIGH_APPROACH = shared_note("komoku_high_approach", 1)
+THREE_THREE_POINT = shared_note("three_three_shoulder", 0)
+
+# Explanations shared by several of the joseki below.
+HIGH_APPROACH_FROM_LEFT = (
+    "White approaches high, on the fourth line one space to the left of Black's stone. A high approach does not aim at the corner; it aims at the top side and the center. Black can no longer press it low against the edge.",
+    "白棋在黑子左边隔一路的四线上高挂。高挂不以角为目标，而是瞄着上边和中央。黑棋已经无法把它压低在边上。",
+)
+STAR_LOW_APPROACH_FROM_TOP = (
+    "White approaches with a knight's move on the third line, from the top. It stops Black from enclosing the corner and claims a share of the top side.",
+    "白棋从上边在三线小飞挂角。它阻止黑棋守角，并分走上边的一部分。",
+)
+KNIGHT_DOWN_THE_RIGHT = (
+    "Black plays a knight's move down the right side. It protects the corner and at the same time builds toward the right side, which White's approach has left to Black. It is faster than the diagonal move, but White can later try tricks inside the corner, so it is a little thinner.",
+    "黑棋沿右边小飞。这手棋守住角，同时向右边发展，右边是白棋挂角后留给黑棋的方向。它比小尖快，但白棋以后可以在角里找手段，所以稍微薄一点。",
+)
+ONE_SPACE_LOW_PINCER = (
+    "Black pincers one space to the left, on the third line. White's stone can no longer extend along the top side, so it has no base. A low pincer also takes some territory on the top.",
+    "黑棋在左边隔一路的三线上夹。白子不能再沿上边拆边，所以没有根据地。低夹也在上边拿到一些实地。",
+)
+DIAGONAL_PRESS = (
+    "White plays diagonally below Black's corner stone, pressing it from the center side. Instead of running with the pincered stone, White uses it to build strength. Black must decide how to answer.",
+    "白棋在黑角子的斜下方，从中央一侧压过来。白棋不急着逃被夹的子，而是利用它来取势。黑棋必须决定如何应对。",
+)
+ATTACH_AT_THREE_THREE = (
+    "White attaches at the 3-3 point, beside Black's corner stone. The high approach left the corner to Black, but Black's last move went down the right side, so White can now take part of the corner.",
+    "白棋在三三托，紧贴黑棋角上的子。高挂本来把角让给了黑棋，但黑棋上一手下在右边，所以白棋现在可以拿走角的一部分。",
+)
+HANE_TOWARD_THE_EDGE = (
+    "Black hanes toward the edge. White's stone has two liberties, and Black keeps the corner edge on the right.",
+    "黑棋向边线扳。白子只有两口气，黑棋保住了右边沿边的角。",
+)
+CONNECT_TO_HIGH_APPROACH = (
+    "White extends to the left, connecting toward the high approach stone. White's stones are now connected and own the top of the corner.",
+    "白棋向左长，连向高挂的子。白子现在连在一起，占有角的上部。",
+)
+AVALANCHE_START = (
+    ("Black takes the 4-3 point. It is the same as the small point, turned to face the right side: it holds the corner firmly and leans toward the right side, so the opponent usually approaches from below.",
+     "黑棋占小目（四三位）。它和上边的小目一样，只是转向了右边：它牢牢守住角，偏向右边，所以对方通常从下方挂。"),
+    ("White approaches high, on the fourth line one space below Black's stone. The high approach aims at the right side and the center rather than the corner.",
+     "白棋在黑子下方隔一路的四线上高挂。高挂瞄着右边和中央，而不是角。"),
+    ("Black attaches under the approach stone, on the third line next to the edge. Black takes the right edge as territory and makes White answer at once.",
+     "黑棋在挂角子靠边的一侧、三线上托。黑棋拿下右边沿边的实地，并逼白棋马上应。"),
+    ("White pushes in between Black's two stones. This is the move that starts the avalanche: it separates Black's corner stone from the attached stone and threatens to cut them apart.",
+     "白棋在两颗黑子之间冲。这就是雪崩的开始：它把黑棋角上的子和托的子隔开，威胁要把它们切断。"),
+    ("Black connects at the cutting point, joining the two stones. Black's stones now form a line along the right side, and the corner is Black's.",
+     "黑棋在断点接上，把两颗子连起来。黑子现在沿右边连成一线，角属于黑棋。"),
+    ("White hanes on the top, beside Black's corner stone. That stone touches its friends only diagonally and now has just two liberties, so Black must act.",
+     "白棋在上边紧贴黑棋角上的子扳。这颗子和同伴只是斜着相连，现在只剩两口气，黑棋必须行动。"),
+)
+AVALANCHE_ATARI = (
+    "White puts Black's corner stone in atari from the right. White threatens to capture it right away and get into the corner.",
+    "白棋从右边打吃黑棋角上的子。白棋威胁马上吃掉它并进入角里。",
+)
+AVALANCHE_ESCAPE = (
+    "Black extends out of atari on the second line. Black's stones on the top have more liberties now and can grow along the top side.",
+    "黑棋在二线长出逃离打吃。黑棋上方的子现在气多了，并可以沿上边发展。",
+)
+
+JOSEKI_TEXT += [
+    Joseki(
+        "komoku_diagonal_extension", "komoku", "beginner",
+        name=("Small point, diagonal answer, three-space extension", "小目小尖，白拆三"),
+        idea=("Black chooses the solid diagonal move when the corner matters most and speed matters less. White gets a comfortable base on the top side in return.",
+              "当角最重要、速度不那么重要时，黑棋选择坚实的小尖。作为交换，白棋在上边得到舒服的根据地。"),
+        summary=("Black's corner is solid and faces the right side; White has a stable base on the top side with a wide three-space extension. It is Black's turn to play elsewhere.",
+                 "黑角坚实，面向右边；白棋在上边拆三，有了稳定的根据地。轮到黑棋脱先。"),
+        notes=(
+            SMALL_POINT,
+            LOW_APPROACH_FROM_TOP,
+            DIAGONAL_ANSWER,
+            ("White extends three spaces along the top side. Because Black's diagonal move points toward the right side and puts no pressure on the top, White can extend one space wider than the usual two. The wider extension claims more of the top side, and White's stones are still settled.",
+             "白棋沿上边拆三。因为黑棋的小尖朝向右边，对上边没有压力，白棋可以比通常的拆二多拆一路。拆得更宽可以多占上边，而白棋仍然是安定的。"),
+        ),
+    ),
+    Joseki(
+        "komoku_knight_extension", "komoku", "beginner",
+        name=("Small point, knight's move answer, extension", "小目小飞守角，白拆三"),
+        idea=("Black answers the approach with a knight's move when the right side is the more valuable side. The corner is a little less solid than after the diagonal move, but Black's position reaches further down the right side.",
+              "当右边更有价值时，黑棋用小飞来应挂角。角比小尖稍微薄一点，但黑棋的阵势沿右边伸得更远。"),
+        summary=("Black has the corner and a good start on the right side; White has a base on the top side. Both sides are settled, and Black may play elsewhere.",
+                 "黑棋得到角并在右边有了好的开始；白棋在上边有根据地。双方都已安定，黑棋可以脱先。"),
+        notes=(
+            SMALL_POINT,
+            LOW_APPROACH_FROM_TOP,
+            KNIGHT_DOWN_THE_RIGHT,
+            ("White extends three spaces along the top side to make a base. Black's stones face the right side, so White can afford a wide extension on the top. With this move White's group is safe and will not be easy to attack.",
+             "白棋沿上边拆三，建立根据地。黑棋的子面向右边，所以白棋可以在上边拆得宽一些。这手棋之后白棋安全了，不容易被攻击。"),
+        ),
+    ),
+    Joseki(
+        "star_high_approach_jump", "star", "beginner",
+        name=("Star point, high approach, one-space jump", "星位一间高挂，一间跳"),
+        idea=("Black jumps down the right side when that side is more important than the top. White then settles on the top side by attaching, and both sides get what they want without a fight.",
+              "当右边比上边更重要时，黑棋沿右边一间跳。随后白棋在上边靠压安定，双方不用打架各得所需。"),
+        summary=("Black has the corner and the right side; White has a solid shape on the top side facing the center. White usually extends further along the top later; it is White's move now, and White may also play elsewhere.",
+                 "黑棋得到角和右边；白棋在上边有坚实的棋形，面向中央。白棋之后通常会沿上边继续拆；现在轮到白棋，白棋也可以脱先。"),
+        notes=(
+            STAR_POINT,
+            HIGH_APPROACH_FROM_LEFT,
+            ("Black jumps one space down the right side. This builds the right side and keeps Black's stones connected, so White has nothing to attack. Black leaves the top side to White on purpose.",
+             "黑棋沿右边一间跳。这手棋发展右边，黑子之间也连得很好，白棋没有可以攻击的地方。黑棋有意把上边让给白棋。"),
+            ("White attaches on the third line, between Black's star-point stone and the top edge. A lone high approach stone has no base; this contact play lets White build a shape along the top quickly. It also threatens to slide into the corner.",
+             "白棋在黑星位子和上边线之间的三线上靠。一颗孤零零的高挂子没有根据地；这手靠可以让白棋在上边快速成形。它还威胁要滑进角里。"),
+            ("Black hanes at the 3-3 point, blocking White from the corner. Now White's attached stone has only two liberties, so White must take care of it. The corner territory is Black's.",
+             "黑棋在三三扳，不让白棋进角。现在白棋靠的那颗子只剩两口气，白棋必须照顾它。角上的实地归黑棋。"),
+            ("White extends to the left, joining the attached stone diagonally to the high approach stone. White's stones now form one solid shape on the top side. Black has no good way to cut them apart.",
+             "白棋向左长，把靠的子和高挂的子斜着连在一起。白棋现在在上边形成一个坚实的整体。黑棋没有好的办法把它们分开。"),
+            ("Black descends to the second line at the edge. It takes away White's hane at this point, which would reduce the corner and threaten Black's stones. The corner is now completely secure.",
+             "黑棋在二线立下。它防止了白棋在这里扳，那样会缩小黑角并威胁黑子。现在角已经完全安全。"),
+        ),
+    ),
+    Joseki(
+        "three_three_high_approach", "three_three", "beginner",
+        name=("3-3 point, knight's move approach", "三三，小飞挂"),
+        idea=("White approaches a 3-3 stone when it wants to build a wall facing the top side. Black takes secure territory on the right side, so choose this when that side matters to Black.",
+              "当白棋想要面向上边的厚势时，就去挂三三。黑棋在右边拿到确实的实地，所以在右边对黑棋重要时选择它。"),
+        summary=("Black has the corner and solid territory on the right side; White has a strong wall and a wide framework on the top side. The result is balanced: territory for Black, influence for White.",
+                 "黑棋得到角和右边确实的实地；白棋有坚实的厚势和上边宽阔的模样。结果两分：黑棋得实地，白棋得外势。"),
+        notes=(
+            THREE_THREE_POINT,
+            ("White approaches with a knight's move on the fourth line. A 3-3 stone cannot be invaded, so White does not try to take the corner; it wants to keep Black low and build toward the top side and the center.",
+             "白棋在四线小飞挂。三三的子无法被打入，所以白棋不打算拿角；它想把黑棋压低，向上边和中央发展。"),
+            ("Black steps out on the fourth line on the right side. This stops White from enclosing the right side as well, and gives Black's corner room to grow downward.",
+             "黑棋在右边四线上走出一步。这手棋阻止白棋把右边也围起来，并让黑角有向下发展的空间。"),
+            ("White presses beside Black's stone on the fifth line. Each pressing move makes White's wall taller and longer. White is happy to let Black have the right side in exchange.",
+             "白棋在五线上紧贴黑子压。每压一手，白棋的厚势就更高更长。作为交换，白棋乐于把右边让给黑棋。"),
+            ("Black extends down the fourth line. Fourth-line territory is worth having, and Black's group keeps getting bigger and safer.",
+             "黑棋沿四线长。四线上的实地很有价值，黑棋的棋也越来越大、越来越安全。"),
+            ("White presses once more. The wall now has three stones and faces the top side and the center.",
+             "白棋再压一手。厚势现在有三颗子，面向上边和中央。"),
+            ("Black extends again and now owns a large part of the right side. This is enough: if the pushing went on, White's wall would only grow.",
+             "黑棋再长一手，右边的一大片已经属于黑棋。这样就够了：如果继续推下去，只会让白棋的厚势越来越大。"),
+            ("White hanes on the top, right next to Black's corner stone. This takes away part of Black's corner along the top edge and strengthens White's position on the top side before White extends.",
+             "白棋在上边紧贴黑角扳。这手棋从上边削减黑角，并在拆边之前加强白棋在上边的位置。"),
+            ("Black blocks on the second line. Without this move White could push further into the corner, and Black's corner group would lose its eye space.",
+             "黑棋在二线挡住。如果不挡，白棋可以继续推进角里，黑角会失去眼位。"),
+            ("White extends far along the top side from the wall. A wall should be used to build a framework, not to make territory close by, so White extends wide on the fourth line. The top side is now White's area.",
+             "白棋从厚势沿上边远远地拆开。厚势应该用来形成模样，而不是在近处围小块地，所以白棋在四线上拆得很宽。上边现在是白棋的势力范围。"),
+        ),
+    ),
+    Joseki(
+        "star_one_space_high_pincer", "star", "basic",
+        name=("Star point, low approach, one-space high pincer", "星位小飞挂，一间高夹"),
+        idea=("Black pincers instead of defending when White's approach stone would otherwise make an easy base, for example when Black already has stones on the top side. White jumps out first and then makes a small base under the pincer.",
+              "当白棋挂角的子很容易就能安定时，黑棋不守角而是夹击，比如黑棋在上边已经有子的时候。白棋先跳出，再在夹击子下面做出小小的根据地。"),
+        summary=("Black keeps the corner and the right side; White lives along the top edge with stones on the second line and a group reaching toward the center. White's group is safe but low, and Black has gained strength around it. It is Black's turn.",
+                 "黑棋保住了角和右边；白棋靠二线上的子沿上边活棋，还有一块伸向中央。白棋的棋安全但位置低，黑棋在周围得到了厚实。轮到黑棋。"),
+        notes=(
+            STAR_POINT,
+            STAR_LOW_APPROACH_FROM_TOP,
+            ("Black pincers one space to the left, on the fourth line. The pincer takes away White's extension along the top, so White cannot easily make a base. Being high, the pincer stone is also hard for White to press down.",
+             "黑棋在左边隔一路的四线上夹。夹击夺走了白棋沿上边拆边的空间，白棋不容易建立根据地。高夹的子也不容易被白棋压低。"),
+            ("White jumps one space toward the center. When a stone is pincered, running out first is the usual answer: now Black cannot seal White in, and White can look for a base later.",
+             "白棋向中央一间跳。被夹的时候，先跳出来是常见的应法：这样黑棋封不住白棋，白棋以后再找根据地。"),
+            ("Black jumps down the right side. Black secures the corner and the right side, and also gets ready to attack White's stones from both sides.",
+             "黑棋沿右边一间跳。黑棋守住了角和右边，同时准备从两边攻击白棋。"),
+            ("White slides along the second line with a knight's move from its approach stone, between Black's star-point stone and the edge. This takes away Black's corner territory along the top and starts making eye space for White.",
+             "白棋从挂角的子沿二线小飞滑进去，下在黑星位子和边线之间。这手棋削减了黑棋沿上边的角地，并开始为白棋做眼位。"),
+            ("Black blocks at the 3-3 point. This keeps the corner Black's and stops White from living inside it.",
+             "黑棋在三三挡住。这样角仍然属于黑棋，白棋无法在角里活棋。"),
+            ("White slides on the second line under Black's pincer stone. With these second-line stones, White's group has a base along the top edge and is hard to kill.",
+             "白棋在二线沿黑棋夹击子的下面滑过去。有了这些二线上的子，白棋沿上边有了根据地，很难被杀。"),
+        ),
+    ),
+    Joseki(
+        "star_high_approach_attach_top", "star", "basic",
+        name=("Star point, high approach, attach and draw back", "星位一间高挂，托退"),
+        idea=("Black attaches under the high approach to take the top edge as territory and to settle the corner quickly. White builds a shape facing the center in return.",
+              "黑棋在高挂子下面托，拿下上边沿边的实地，并迅速安定角。作为交换，白棋形成面向中央的棋形。"),
+        summary=("Black has secure territory in the corner, along the top edge, and on the right side; White has a light shape on the top side facing the center. It is White's move.",
+                 "黑棋在角上、上边沿边和右边都有确实的实地；白棋在上边有面向中央的轻灵棋形。轮到白棋。"),
+        notes=(
+            STAR_POINT,
+            HIGH_APPROACH_FROM_LEFT,
+            ("Black attaches underneath White's stone, on the third line. It takes the territory along the top edge and makes White answer at once. Attaching also makes the opponent stronger, so Black does it here to settle the corner, not to attack.",
+             "黑棋在白子下面的三线上托。它拿下上边沿边的实地，并逼白棋马上应。靠也会让对方变强，所以黑棋这样下是为了安定角，而不是为了攻击。"),
+            ("White hanes beside Black's attached stone, on the left. This stops Black from extending along the top side and leaves Black's stone with two liberties.",
+             "白棋在黑棋托的子左边扳。这手棋阻止黑棋沿上边发展，黑子只剩两口气。"),
+            ("Black draws back, connecting toward the star-point stone. Black's stones are now solid, and the corner plus the top edge belong to Black. Black does not hane back, because that would create cutting points.",
+             "黑棋退，向星位子靠拢连接。黑棋的子现在很坚实，角和上边沿边都属于黑棋。黑棋不反扳，因为那会产生断点。"),
+            ("White jumps one space along the fourth line. White's stones get a small base and a good shape facing the center. White does not need a big territory here; it only needs to be safe.",
+             "白棋在四线上一间跳。白棋有了小小的根据地和面向中央的好形。白棋在这里不需要大块实地，只需要安全。"),
+            ("Black plays a knight's move down the right side. It closes the corner, so White cannot easily approach from below or invade, and it starts claiming the right side.",
+             "黑棋沿右边小飞。它守住角，白棋不容易从下面挂或打入，并开始占右边。"),
+        ),
+    ),
+    Joseki(
+        "komoku_knight_corner", "komoku", "basic",
+        name=("Small point, knight's move, White takes the corner", "小目小飞守角，白托角"),
+        idea=("After Black's knight's move, the corner is not fully closed. White uses the gap to attach at the 3-3 point and make a base in the corner, and Black builds the right side instead.",
+              "黑棋小飞守角之后，角并没有完全封住。白棋利用这个空隙在三三托，在角上建立根据地，黑棋则转而经营右边。"),
+        summary=("White has a small but secure base in the corner and along the top; Black has a long, strong position on the right side. It is White's turn to play elsewhere.",
+                 "白棋在角上和上边有一块小而安全的根据地；黑棋在右边有一道又长又强的阵势。轮到白棋脱先。"),
+        notes=(
+            SMALL_POINT,
+            LOW_APPROACH_FROM_TOP,
+            KNIGHT_DOWN_THE_RIGHT,
+            ("White attaches at the 3-3 point, right next to Black's corner stone and nearer the edge. The knight's move left the corner a little open, and this contact play uses that. White aims to make a base in the corner rather than on the open top side.",
+             "白棋在三三托，紧贴黑角子、更靠近边线。小飞守角让角上留有空隙，这手靠正是利用这一点。白棋打算在角上而不是在开阔的上边建立根据地。"),
+            ("Black hanes between White's stone and the right edge. White's stone now has two liberties, and Black keeps White from taking the whole corner.",
+             "黑棋在白子和右边线之间扳。白子现在只有两口气，黑棋不让白棋拿走整个角。"),
+            ("White hanes on the other side of Black's corner stone. Now Black's stone also has only two liberties, so Black must decide how to defend. White's stones start to surround the corner from above.",
+             "白棋在黑角子的另一侧扳。现在黑子也只剩两口气，黑棋必须决定如何防守。白棋的子开始从上方包围角。"),
+            ("Black connects solidly downward, toward the knight's move stone. Black's stones are now strong and face the right side. Black gives up the top of the corner but has no weaknesses.",
+             "黑棋向下坚实地接上，连向小飞的子。黑棋的子现在很强，面向右边。黑棋放弃了角的上部，但没有任何弱点。"),
+            ("White descends to the second line and makes the stone at the 3-3 point safe. White now owns the top part of the corner and has a base there. The stones are low, but they are hard to attack.",
+             "白棋在二线立下，让三三的子安全。白棋现在拥有角的上部，在那里有了根据地。这些子虽然低，但很难被攻击。"),
+            ("Black extends far down the right side. Black's stones are strong, so a wide extension is safe, and it turns that strength into territory on the right side.",
+             "黑棋沿右边远远地拆开。黑棋的子很强，所以拆得宽也安全，这样就把厚实转化为右边的实地。"),
+        ),
+    ),
+    Joseki(
+        "komoku_knight_approach", "komoku", "basic",
+        name=("Small point, knight's move, White approaches the side", "小目小飞守角，白逼"),
+        idea=("White approaches Black's right side to stop Black from building there. Black answers by strengthening the corner with forcing moves, then makes it fully secure.",
+              "白棋逼近黑棋的右边，阻止黑棋在那里发展。黑棋先用先手加强角，然后把角完全守住。"),
+        summary=("Black's corner is completely secure. White has a stone on the top side and one on the right side; both are a little thin, so White must watch them later. It is White's turn.",
+                 "黑角已经完全安全。白棋在上边和右边各有子，都有些薄，白棋以后需要照顾它们。轮到白棋。"),
+        notes=(
+            SMALL_POINT,
+            LOW_APPROACH_FROM_TOP,
+            KNIGHT_DOWN_THE_RIGHT,
+            ("White approaches on the third line on the right side, below Black's knight's move. Black's position wants to grow down the right side, and this move stops it. It also aims to slip into the corner later.",
+             "白棋在右边三线上、黑棋小飞子的下方逼过来。黑棋的阵势想沿右边发展，这手棋阻止了它。它还瞄着以后钻进角里。"),
+            ("Black attaches beside White's stone on the top. The contact makes White answer, and Black's corner gets stronger with each exchange. Black strengthens the corner before dealing with the stone on the right side.",
+             "黑棋在上边紧贴白子靠。靠逼白棋应，每交换一次黑角就更强。黑棋先加强角，再处理右边的白子。"),
+            ("White stands up, extending away from Black's stone toward the center. White's stones become stronger and face the center, so Black cannot attack them easily.",
+             "白棋立起，离开黑子向中央长。白棋的子变强并面向中央，黑棋不容易攻击它们。"),
+            ("Black plays on the third line between the corner and White's stone on the right side. This blocks White from sliding into the corner and makes Black's corner completely secure. White's stone on the right side now has little room, so White has to watch it.",
+             "黑棋在角和右边白子之间的三线上下一手。这挡住了白棋滑进角里，黑角完全安全了。右边的白子现在空间很小，白棋需要照顾它。"),
+        ),
+    ),
+    Joseki(
+        "komoku_upper_attachment", "komoku", "basic",
+        name=("Small point, attach on top", "小目，压"),
+        idea=("Black attaches on top of the approach stone to build a wall facing the right side and the center. White gets the top side, so choose this when Black wants influence more than territory on the top.",
+              "黑棋在挂角子上方压，形成面向右边和中央的厚势。白棋得到上边，所以当黑棋更想要外势而不是上边的实地时选择它。"),
+        summary=("Black has the corner and a strong wall facing the right side and the center; White has a base on the top side. It is Black's turn.",
+                 "黑棋得到角和面向右边、中央的坚实厚势；白棋在上边有根据地。轮到黑棋。"),
+        notes=(
+            SMALL_POINT,
+            LOW_APPROACH_FROM_TOP,
+            ("Black attaches on top of White's approach stone, on the center side. It keeps White low on the third line and starts building a wall. The idea is influence toward the center and the right side.",
+             "黑棋在白子靠中央的一侧压。它把白棋压在三线上，并开始形成厚势。目的是向中央和右边取势。"),
+            ("White hanes beside Black's stone, on the left. This stops Black from pressing White along the whole top side, and Black's stone is left with two liberties.",
+             "白棋在黑子左边扳。这阻止黑棋沿整个上边压着白棋，黑子只剩两口气。"),
+            ("Black extends toward the center. Black's stones now have plenty of liberties, and the wall grows toward the right side and the center.",
+             "黑棋向中央长。黑子的气现在很充足，厚势向右边和中央发展。"),
+            ("White pushes into the space between its stone and Black's corner. It threatens to cut into the corner and makes room for White's group. Black must answer.",
+             "白棋向自己的子和黑角之间推进。它威胁要冲进角里，并为白棋争取空间。黑棋必须应。"),
+            ("Black blocks at the 3-3 point. The corner stays Black's, and Black has no weak points here.",
+             "黑棋在三三挡。角仍然属于黑棋，黑棋在这里没有弱点。"),
+            ("White extends along the top side to make a base. White's stones on the third line are low, but with this extension they are safe. The top side is White's, and the right side and the center face Black's wall.",
+             "白棋沿上边拆边，建立根据地。白棋三线上的子虽然低，但拆边之后就安全了。上边属于白棋，右边和中央面对着黑棋的厚势。"),
+        ),
+    ),
+    Joseki(
+        "komoku_one_space_low_pincer_crawl", "komoku", "basic",
+        name=("Small point, one-space low pincer, White presses", "小目一间低夹，白压"),
+        idea=("When Black pincers, White can leave the pincered stone for a moment and press Black's corner instead. Black takes territory on the right side, and White gets outside strength that also looks at Black's pincer stone.",
+              "黑棋夹击时，白棋可以暂时不管被夹的子，转而压黑角。黑棋在右边拿实地，白棋得到外势，同时瞄着黑棋夹击的子。"),
+        summary=("Black has the corner and the right side as territory; White has a strong position facing the center, and Black's pincer stone on the top is now weak. It is White's turn.",
+                 "黑棋得到角和右边的实地；白棋有面向中央的坚实阵势，黑棋上边夹击的子现在变弱了。轮到白棋。"),
+        notes=(
+            SMALL_POINT,
+            LOW_APPROACH_FROM_TOP,
+            ONE_SPACE_LOW_PINCER,
+            DIAGONAL_PRESS,
+            ("Black crawls down the right side on the third line. This keeps the corner and the right side as territory. Black does not start a fight, because White's stones nearby are strong.",
+             "黑棋在三线沿右边爬。这样保住了角和右边的实地。黑棋不挑起战斗，因为附近的白子很强。"),
+            ("White presses again, on the fourth line beside Black. White's wall gets longer and faces the center and the top side.",
+             "白棋在黑子旁边的四线上再压一手。白棋的厚势变长，面向中央和上边。"),
+            ("Black crawls once more. Black now has solid territory on the right side and stops here; crawling further would only give White a bigger wall.",
+             "黑棋再爬一手。黑棋现在在右边有了坚实的实地，到此为止；再爬只会让白棋的厚势更大。"),
+        ),
+    ),
+    Joseki(
+        "komoku_high_approach_outside", "komoku", "basic",
+        name=("Small point, high approach, attach on the outside", "小目一间高挂，外靠"),
+        idea=("Black attaches on the outside of the high approach to build toward the right side and the center. White settles on the top side.",
+              "黑棋在高挂子的外侧靠，向右边和中央发展。白棋在上边安定。"),
+        summary=("Black has the corner and a good shape facing the right side; White has a light, settled shape on the top side. It is Black's turn.",
+                 "黑棋得到角和面向右边的好形；白棋在上边有轻灵而安定的棋形。轮到黑棋。"),
+        notes=(
+            SMALL_POINT,
+            HIGH_APPROACH,
+            ("Black attaches below White's stone, on the side facing the center. Black does not mind letting White have the top side: this move builds toward the right side and keeps White from coming down there.",
+             "黑棋在白子靠中央一侧的下方靠。黑棋不介意让白棋拿上边：这手棋向右边发展，并阻止白棋往那里走。"),
+            ("White hanes beside Black's attached stone. Black's stone now has two liberties, and White's shape grows toward the center.",
+             "白棋在黑棋靠的子旁边扳。黑子现在只有两口气，白棋的棋形向中央发展。"),
+            ("Black draws back, toward the corner stone. Black's stones are solid, with no cutting points, and they face the right side.",
+             "黑棋退，向角上的子靠拢。黑子很坚实，没有断点，并面向右边。"),
+            ("White fills in its shape, joining its stones diagonally. The cutting point between White's stones is now protected, and White's group on the top side is settled.",
+             "白棋补好棋形，把子斜着连起来。白子之间的断点现在被保护了，白棋在上边的棋已经安定。"),
+        ),
+    ),
+    Joseki(
+        "komoku_high_approach_low_extension", "komoku", "basic",
+        name=("Small point, high approach, one-space jump", "小目一间高挂，一间跳"),
+        idea=("Black jumps down the right side to make a quick base. White then takes part of the corner by attaching at the 3-3 point, so each side gets a different part of the corner.",
+              "黑棋沿右边一间跳，迅速建立根据地。随后白棋在三三托，拿走角的一部分，双方各得角的不同部分。"),
+        summary=("White has the top of the corner and a base on the top side; Black has a solid position on the right side. It is Black's turn.",
+                 "白棋得到角的上部和上边的根据地；黑棋在右边有坚实的阵势。轮到黑棋。"),
+        notes=(
+            SMALL_POINT,
+            HIGH_APPROACH,
+            ("Black jumps one space down the right side, on the third line. It gives Black a base on the right side at once. In exchange, the corner above is a little open.",
+             "黑棋沿右边三线一间跳。它立刻让黑棋在右边有了根据地。作为代价，上方的角有些空。"),
+            ATTACH_AT_THREE_THREE,
+            HANE_TOWARD_THE_EDGE,
+            CONNECT_TO_HIGH_APPROACH,
+            ("Black descends to the second line from the edge stone. This protects Black's hane stone and keeps White out of the corner edge. Black's group is low but safe.",
+             "黑棋从边上的子向二线立下。这保护了黑棋扳的子，不让白棋进入角的边缘。黑棋的棋虽然低但安全。"),
+            ("White extends along the top side. With the corner stones and this extension, White has a comfortable base on the top.",
+             "白棋沿上边拆边。有了角上的子和这手拆边，白棋在上边有了舒服的根据地。"),
+        ),
+    ),
+    Joseki(
+        "komoku_high_approach_knight", "komoku", "basic",
+        name=("Small point, high approach, knight's move", "小目一间高挂，小飞"),
+        idea=("Black's knight's move builds the right side and watches White's high stone. White takes the top part of the corner with the 3-3 attachment, and both sides settle.",
+              "黑棋小飞发展右边，同时盯着白棋高挂的子。白棋用三三托拿走角的上部，双方都安定下来。"),
+        summary=("White has the top of the corner and a base on the top side; Black has a solid position on the right side. It is Black's turn.",
+                 "白棋得到角的上部和上边的根据地；黑棋在右边有坚实的阵势。轮到黑棋。"),
+        notes=(
+            SMALL_POINT,
+            HIGH_APPROACH,
+            ("Black plays a knight's move down the right side. It builds the right side and stays close enough to White's high stone to put some pressure on it.",
+             "黑棋沿右边小飞。它发展右边，并离白棋高挂的子足够近，对它施加一些压力。"),
+            ATTACH_AT_THREE_THREE,
+            HANE_TOWARD_THE_EDGE,
+            CONNECT_TO_HIGH_APPROACH,
+            ("Black protects on the second line on the right. It makes eye space for Black's corner group and stops White from sliding down the right edge. Black's shape is now solid.",
+             "黑棋在右边二线补一手。它为黑棋角上的棋做出眼位，并阻止白棋沿右边边线滑下来。黑棋的棋形现在很坚实。"),
+            ("White extends along the top side on the third line. White's group gets a base and is settled. The corner is shared: White on top, Black on the right.",
+             "白棋在三线沿上边拆边。白棋有了根据地，已经安定。角被分享：白棋在上，黑棋在右。"),
+        ),
+    ),
+    Joseki(
+        "star_two_space_low_pincer_three_three", "star", "advanced",
+        name=("Star point, two-space low pincer, 3-3 invasion", "星位二间低夹，白点三三"),
+        idea=("When Black pincers, White can give up the approach stone and invade the corner instead. Black blocks on the side of the pincer, seals in the approach stone, and builds a strong position on the top side.",
+              "黑棋夹击时，白棋可以放弃挂角的子，转而点三三。黑棋在夹击子一侧挡住，封住挂角的子，并在上边形成强大的阵势。"),
+        summary=("White lives in the corner and along the right side; Black seals in White's approach stone and gets a thick position on the top side that works with the pincer stone. It is White's turn.",
+                 "白棋在角上和右边活棋；黑棋封住白棋挂角的子，在上边得到与夹击子配合的厚实阵势。轮到白棋。"),
+        notes=(
+            STAR_POINT,
+            STAR_LOW_APPROACH_FROM_TOP,
+            ("Black pincers two spaces to the left, on the third line. The pincer stops White from extending along the top side. Two spaces away it is less severe than a one-space pincer, but it is also harder for White to attack the pincer stone.",
+             "黑棋在左边隔两路的三线上夹。夹击阻止白棋沿上边拆边。隔两路比一间夹缓和，但白棋也更难攻击夹击的子。"),
+            ("White invades at the 3-3 point instead of rescuing the approach stone. The corner is worth more than the lone stone, and the approach stone can still help White from outside.",
+             "白棋不救挂角的子，而是点三三。角比那颗孤子更有价值，而且挂角的子还能从外面帮助白棋。"),
+            ("Black blocks from the top, on the side of the pincer. This cuts White's invading stone off from the approach stone, and Black's wall will work together with the pincer stone.",
+             "黑棋从上边挡，挡在夹击子的一侧。这样把点三三的白子和挂角的子分开，黑棋将来的厚势会和夹击的子配合。"),
+            ("White extends down the right side. The right side is open, so White needs room there to live.",
+             "白棋沿右边长。右边是开放的，白棋需要在那里争取活棋的空间。"),
+            ("Black extends down as well, keeping White on the edge. Black's stones form a solid wall facing the top side and the center.",
+             "黑棋也向下长，把白棋压在边上。黑子形成面向上边和中央的坚实厚势。"),
+            ("White hanes on the second line, trying to connect toward the approach stone along the edge. If White links up, Black's wall loses its target.",
+             "白棋在二线扳，想沿边线连回挂角的子。如果白棋连上了，黑棋的厚势就失去了攻击目标。"),
+            ("Black hanes back on the second line and blocks the connection. White's hane stone now has two liberties, and the approach stone stays separated.",
+             "黑棋在二线反扳，挡住连接。白棋扳的子现在只有两口气，挂角的子仍然被分开。"),
+            ("White connects its hane stone to the corner group. White's corner stones are now solid, though White's approach stone is cut off.",
+             "白棋把扳的子和角上的棋接上。白棋角上的子现在很坚实，但挂角的子被切断了。"),
+            ("Black connects solidly. There are no cutting points left in Black's wall, and White's approach stone is completely separated from the corner.",
+             "黑棋坚实地接上。黑棋的厚势没有任何断点，白棋挂角的子与角完全分开了。"),
+            ("White slides down the right side to make eye space. With this move White's corner group has enough room and is alive in practice.",
+             "白棋沿右边滑下，扩大眼位。有了这手棋，白棋角上的棋有足够的空间，实战中已经活了。"),
+            ("Black caps White's approach stone from below, sealing it against the edge. That stone has only two liberties and nowhere to go, so it is captured in effect. Black's top side is now strong and large.",
+             "黑棋从下方盖住白棋挂角的子，把它封在边上。这颗子只有两口气，无处可逃，实际上已经被吃掉。黑棋的上边现在又厚又大。"),
+        ),
+    ),
+    Joseki(
+        "komoku_push_and_cut", "komoku", "advanced",
+        name=("Small point, one-space low pincer, push and cut", "小目一间低夹，冲断"),
+        idea=("Against White's diagonal press, Black fights back by pushing and cutting. It is a sharp line: Black captures White's cutting stone and keeps the right side, while White builds strength on the top and closes in on Black's pincer stone.",
+              "面对白棋斜着压过来，黑棋冲断反击。这是一个尖锐的变化：黑棋吃掉白棋断的子，保住右边；白棋在上边取势，并包围黑棋夹击的子。"),
+        summary=("Black has the corner and the right side, and White's stone inside is captured in effect; White has a strong top side and Black's pincer stone is surrounded. Both sides gained something big, so the result is even. It is Black's turn.",
+                 "黑棋得到角和右边，里面的白子实际上已被吃掉；白棋上边很强，黑棋夹击的子被包围了。双方都得到了大的东西，结果两分。轮到黑棋。"),
+        notes=(
+            SMALL_POINT,
+            LOW_APPROACH_FROM_TOP,
+            ONE_SPACE_LOW_PINCER,
+            DIAGONAL_PRESS,
+            ("Black pushes up toward the gap between White's stones instead of crawling. This is the start of a fight: Black wants to cut White's stones apart.",
+             "黑棋不爬，而是向白子之间的空隙冲。这是战斗的开始：黑棋想把白子切开。"),
+            ("White blocks, connecting its approach stone downward. Now White's stones are linked only diagonally, and Black can cut there.",
+             "白棋挡住，把挂角的子向下连。现在白子之间只靠斜线相连，黑棋可以在那里断。"),
+            ("Black cuts. White's stone in the middle is separated from the stones on top. Black's cutting stone has two liberties, so the fight is on.",
+             "黑棋断。中间的白子与上方的白子分开了。黑棋断的子有两口气，战斗开始了。"),
+            ("White puts Black's cutting stone in atari from the left. White must keep the cutting stone weak, or White's top stones will be in trouble.",
+             "白棋从左边打吃黑棋断的子。白棋必须让断的子保持弱小，否则上方的白子会有麻烦。"),
+            ("Black extends out of atari. Now White's stone in the middle has only two liberties and is cut off, while Black's cutting stones are safe.",
+             "黑棋长出逃离打吃。现在中间的白子只有两口气，被切断了，而黑棋断的子安全了。"),
+            ("White strengthens the top group and presses down on Black's pincer stone. White gives up the stone in the middle and turns to the top side instead.",
+             "白棋加强上方的棋，同时压住黑棋夹击的子。白棋放弃中间的子，转而经营上边。"),
+            ("Black blocks below White's stone in the middle. That stone cannot escape down the right side any more, so it is captured in effect, and the right side is Black's.",
+             "黑棋在中间白子的下方挡住。这颗子再也无法沿右边逃出，实际上已经被吃掉，右边属于黑棋。"),
+            ("White closes in on Black's pincer stone from the left. That stone is now surrounded on the top side, and White's position there is large and strong.",
+             "白棋从左边逼近黑棋夹击的子。这颗子现在在上边被包围了，白棋在那里的阵势又大又强。"),
+        ),
+    ),
+    Joseki(
+        "small_avalanche", "komoku", "advanced",
+        name=("Small avalanche", "小雪崩"),
+        idea=("The avalanche starts when Black attaches under White's high approach and White pushes in between. In the small avalanche Black hanes at the head of White's stones, and a sequence of ataris and captures follows. Learn it as one piece: nearly every move is forced.",
+              "当黑棋在白棋高挂子下面托、白棋在中间冲时，雪崩就开始了。小雪崩中黑棋在白子头上扳，接着是一连串的打吃和提子。要把它当作一个整体来学：几乎每一手都是必然的。"),
+        summary=("Black captures two stones and builds a huge, thick position on the top side facing the center; White captures one stone and takes the right side, and Black's two stones on the right are left weak. The result is even, but every move must be exact. It is Black's turn.",
+                 "黑棋提了两颗子，在上边形成面向中央的巨大厚势；白棋提了一颗子，得到右边，黑棋右边的两颗子变弱了。结果两分，但每一手都必须准确。轮到黑棋。"),
+        notes=(
+            *AVALANCHE_START,
+            ("Black hanes at the head of White's two stones. This is the small avalanche. White's two stones now have only two liberties as well, and both sides' weak stones become targets.",
+             "黑棋在两颗白子的头上扳，这就是小雪崩。白棋的两颗子现在也只剩两口气，双方的弱子都成了攻击目标。"),
+            AVALANCHE_ATARI,
+            AVALANCHE_ESCAPE,
+            ("White extends to strengthen its stone in the corner. That stone had only two liberties; now White's corner stones are safe and they press on Black's stones on the right.",
+             "白棋长一手，加强角上的子。那颗子原来只有两口气；现在白棋角上的子安全了，并压迫着黑棋右边的子。"),
+            ("Black extends along the second line. White's hane stone on the top is now down to two liberties, and Black is getting ready to capture it.",
+             "黑棋沿二线长。白棋上边扳的子现在只剩两口气，黑棋准备吃掉它。"),
+            ("White prepares for the coming fight with a move on the fourth line to the left. Black is threatening to capture White's two stones in a ladder, and this stone helps them escape. It also makes White's outside position larger.",
+             "白棋在左边四线上下一手，为接下来的战斗做准备。黑棋威胁用征子吃掉白棋的两颗子，这颗子帮助它们逃出。它也让白棋外面的阵势更大。"),
+            ("Black puts White's hane stone in atari. White does not save it; instead White counterattacks on the right side.",
+             "黑棋打吃白棋扳的子。白棋不去救它，而是在右边反击。"),
+            ("White plays below Black's two stones on the right, attacking them. Black's stones there now have only two liberties, and Black's hane stone below gets weaker too. White gives up the stone on top to win the right side.",
+             "白棋在黑棋右边两颗子的下方下，攻击它们。那里的黑子现在只剩两口气，黑棋下方扳的子也变弱了。白棋放弃上方的子来换取右边。"),
+            ("Black captures White's hane stone. At the same time White's two key stones are now in atari, so White must run.",
+             "黑棋提掉白棋扳的子。同时白棋的两颗关键子被打吃，白棋必须逃。"),
+            ("White extends out of atari to the left. White's stones have two liberties again.",
+             "白棋向左长出逃离打吃。白子又有了两口气。"),
+            ("Black puts White's stones in atari again from the left. This move also leaves White's stone on the fourth line in atari, so White cannot save everything.",
+             "黑棋从左边再次打吃白子。这手棋同时让白棋四线上的那颗子也被打吃，白棋无法全部救回。"),
+            ("White extends down and saves the main group. This also puts Black's hane stone on the right side in atari.",
+             "白棋向下长，救出主要的棋。这同时打吃了黑棋右边扳的那颗子。"),
+            ("Black captures White's stone on the fourth line. Black's stones on the top are now connected and very thick.",
+             "黑棋提掉白棋四线上的子。黑棋上方的子现在连成一片，非常厚。"),
+            ("White captures Black's hane stone, and the joseki ends. White's group is strong and owns the right side; Black has the top side and a powerful wall facing the center.",
+             "白棋提掉黑棋扳的子，定式结束。白棋的棋很强，拥有右边；黑棋得到上边和面向中央的强大厚势。"),
+        ),
+    ),
+    Joseki(
+        "large_avalanche", "komoku", "advanced",
+        name=("Large avalanche, turning inward", "大雪崩内拐"),
+        idea=("The large avalanche starts like the small one, but Black extends down the third line instead of haneing. Both sides push side by side, and then Black turns inward at the top, the modern choice first played by Go Seigen in 1957. It is one of the longest and most difficult joseki.",
+              "大雪崩开始时和小雪崩一样，但黑棋沿三线长而不是扳。双方并排推进，然后黑棋在上方内拐，这是吴清源在1957年首创的现代下法。它是最长、最难的定式之一。"),
+        summary=("Black has the top side and a thick wall facing the center, and is about to capture White's stone on the top; White has a strong group on the right side and will capture Black's stone below. The stones in the corner stay tangled and are settled later, often with a ko. It is White's turn.",
+                 "黑棋得到上边和面向中央的厚势，并即将吃掉白棋上边的子；白棋在右边有一块强棋，并将吃掉下方的黑子。角上双方的子仍然纠缠在一起，要到后面才决定，常常会形成劫。轮到白棋。"),
+        notes=(
+            *AVALANCHE_START,
+            ("Black extends down the right side on the third line instead of haneing. This is the large avalanche: Black keeps its stones connected and pushes along the edge.",
+             "黑棋沿右边三线长，而不是扳。这就是大雪崩：黑棋保持子的连接，沿边线推进。"),
+            ("White extends alongside on the fourth line. White's stones grow into a wall, and Black's stones run along the third line beside them.",
+             "白棋在四线上并排长。白子长成厚势，黑子在旁边沿三线前进。"),
+            ("Black hanes at the head of White's three stones. A hane at the head of stones is the strongest place to push, and it stops White's wall from growing down the right side.",
+             "黑棋在三颗白子的头上扳。扳头是最有力的地方，它阻止白棋的厚势沿右边继续延伸。"),
+            ("White puts Black's corner stone in atari. That stone has been weak since White's hane on the top, and now White strikes.",
+             "白棋打吃黑棋角上的子。自从白棋在上边扳之后，这颗子就一直很弱，现在白棋出手了。"),
+            AVALANCHE_ESCAPE,
+            ("White extends toward the edge, giving its corner stone more liberties. White is now inside Black's corner, and the stones of both sides there are tangled.",
+             "白棋向边线长，给角上的子增加气。白棋现在钻进了黑角，双方在那里的子纠缠在一起。"),
+            ("Black turns inward on the second line. This is Go Seigen's move: it takes the top edge away from White's corner stones and keeps Black's stones on top strong. Today it is the most popular choice.",
+             "黑棋在二线内拐。这是吴清源的下法：它夺走白棋角上的子沿上边的空间，并让黑棋上方的子保持强大。如今这是最受欢迎的下法。"),
+            ("White cuts between Black's hane stone and Black's stones on the right. White wants to keep Black's stones on the right weak.",
+             "白棋断在黑棋扳的子和右边黑子之间。白棋想让黑棋右边的子保持弱小。"),
+            ("Black puts the cutting stone in atari from below. Black does not let White's cut connect to anything.",
+             "黑棋从下方打吃断的子。黑棋不让白棋断的子和任何棋连起来。"),
+            ("White plays on the second line at the edge of the corner. It takes liberties away from Black's stones on top and gives White's corner stones room. Before running, White makes the corner as strong as possible.",
+             "白棋在角边的二线上下一手。它紧了黑棋上方子的气，同时给白棋角上的子争取空间。白棋在逃跑之前先把角上尽量加强。"),
+            ("Black extends along the second line on the top. Black's top stones are safe now, and White's hane stone on the top is down to two liberties.",
+             "黑棋沿上边二线长。黑棋上方的子现在安全了，白棋上边扳的子只剩两口气。"),
+            ("White extends the cutting stone out of atari toward the edge. White's two stones there have two liberties.",
+             "白棋把断的子向边线长出，逃离打吃。那里的两颗白子有两口气。"),
+            ("Black blocks on the second line. White's cutting stones cannot connect to the corner, and Black's stones on the right gain eye space.",
+             "黑棋在二线挡住。白棋断的子无法和角连上，黑棋右边的子也有了眼位。"),
+            ("White extends down the edge again. Black's stone below the cut is now down to two liberties.",
+             "白棋再沿边线长。断点下方的黑子现在只剩两口气。"),
+            ("Black blocks between White's corner stones and the right side. White's stones in the corner are now cut off, and Black's corner group has more room to live.",
+             "黑棋挡在白棋角上的子和右边之间。白棋角上的子现在被切断了，黑棋角上的棋有了更多活动空间。"),
+            ("White puts Black's stone below in atari. White's stones on the right side are getting strong.",
+             "白棋打吃下方的黑子。白棋右边的子越来越强。"),
+            ("Black gives up the stone in atari and strengthens the hane stone instead. Black's wall facing the center is now solid. Saving the stone would only make it a heavy burden.",
+             "黑棋放弃被打吃的子，转而加强扳的子。黑棋面向中央的厚势现在很坚实。救那颗子只会让它成为沉重的负担。"),
+            ("White jumps out to the left and makes its group in the center strong. It also prepares to help the hane stone on the top.",
+             "白棋向左跳出，让中央的棋变强。它也准备支援上边扳的子。"),
+            ("Black puts White's hane stone on the top in atari. Black is about to capture it and finish building the top side.",
+             "黑棋打吃白棋上边扳的子。黑棋即将吃掉它，完成上边的构建。"),
+        ),
+    ),
+    Joseki(
+        "flying_dagger", "star", "advanced",
+        name=("Mi Yuting's flying dagger", "芈氏飞刀"),
+        idea=("This modern joseki grows out of the 3-3 invasion when White pushes and cuts inside Black's knight's move. It is full of traps, and it is named after Mi Yuting, the Chinese professional who made it famous. Study it only after the basic 3-3 invasion lines feel easy.",
+              "这个现代定式来自点三三：白棋冲进黑棋小飞的空隙并断。它充满陷阱，以让它出名的中国职业棋手芈昱廷命名。等基本的点三三变化都觉得简单之后再学它。"),
+        summary=("The line stops at the flying dagger itself. Both sides have weak stones and cutting points, and professionals still study the fight that follows; Black's outside hane makes it very hard for White to find the right answers. It is White's turn.",
+                 "这里停在飞刀这一手。双方都有弱子和断点，接下来的战斗职业棋手仍在研究；黑棋外扳让白棋很难找到正确的应法。轮到白棋。"),
+        notes=(
+            *(shared_note("star_three_three_top", index) for index in range(4)),
+            ("Black blocks the right side with a knight's move instead of a hane. It leaves a gap, but it builds further down the right side and keeps White low.",
+             "黑棋用小飞挡住右边，而不是扳。它留下了空隙，但向右边发展得更远，并把白棋压低。"),
+            ("White attaches under Black's knight's move stone, on the second line. White uses the gap to look for more room for its corner group.",
+             "白棋在黑棋小飞子下方的二线上托。白棋利用空隙，为角上的棋寻找更多空间。"),
+            ("Black hanes underneath on the second line, blocking White from sliding down the edge. White's attached stone now has two liberties.",
+             "黑棋在二线下方扳，挡住白棋沿边线滑下。白棋托的子现在只有两口气。"),
+            ("White pushes into the gap of Black's knight's move. Black's knight's move stone is now down to two liberties, and White threatens to cut Black's stones apart.",
+             "白棋冲进黑棋小飞的空隙。黑棋小飞的子现在只剩两口气，白棋威胁要把黑子切开。"),
+            ("Black extends the knight's move stone toward the center. It now has more liberties, but the point between Black's stones is still open.",
+             "黑棋把小飞的子向中央长出。它现在气多了，但黑子之间的那个点仍然空着。"),
+            ("White cuts in between Black's stones. This is the inside cut that makes the flying dagger line so sharp: Black's stones on top and Black's stones below are now separated.",
+             "白棋断在黑子之间。这就是让飞刀变化如此尖锐的内断：黑棋上方的子和下方的子被分开了。"),
+            ("Black blocks the cutting stone from the left. White's cutting stones cannot run to the center, and Black keeps its two groups close together.",
+             "黑棋从左边挡住断的子。白棋断的子无法逃向中央，黑棋让两块棋保持靠近。"),
+            ("White pushes out between Black's stones on top and the new blocking stone. Now Black's two stones on top and Black's blocking stone each have only two liberties. Both sides have weak stones, and the fight becomes intense.",
+             "白棋在黑棋上方的子和刚挡的子之间冲出。现在黑棋上方的两颗子和挡的子各只剩两口气。双方都有弱子，战斗变得激烈。"),
+            ("Black plays a calm tesuji on the second line. It protects Black's two stones on top: if White fills either of their liberties, Black answers at the other and connects to this stone.",
+             "黑棋在二线下了一手冷静的手筋。它保护了黑棋上方的两颗子：如果白棋紧其中一口气，黑棋就下另一口，连到这颗子上。"),
+            ("White extends toward the center. White's stones escape and press on Black's blocking stone from above.",
+             "白棋向中央长出。白子逃了出来，并从上方压迫黑棋挡的子。"),
+            ("Black blocks below, keeping White's stones from turning down. Black's blocking stones are now two, with two liberties.",
+             "黑棋在下方挡住，不让白子向下拐。黑棋挡的子变成两颗，有两口气。"),
+            ("White hanes at the head of Black's two stones. They are still short of liberties, and now White also stops them from extending to the left.",
+             "白棋在两颗黑子的头上扳。它们仍然气紧，现在白棋还阻止它们向左延伸。"),
+            ("Black hanes on the outside: this is Mi Yuting's flying dagger. The traditional answer was a solid tiger's mouth below Black's stones, but Black now counterattacks White's hane stone and accepts cutting points behind it. A long fight follows. Mi Yuting first played it in a professional game in 2018, and in that game the invading stones in the corner were all captured.",
+             "黑棋在外面扳：这就是芈昱廷的“芈氏飞刀”。传统下法是在黑子下方用坚实的虎口，但现在黑棋反击白棋扳的子，宁可留下断点。随后是一场漫长的战斗。2018年芈昱廷第一次在职业比赛中下出这手棋，那盘棋里点三三的一方整块棋都被吃掉了。"),
+        ),
+    ),
+]
+
+
+def load_joseki() -> dict[str, Joseki]:
+    lines = json.loads(LINES_FILE.read_text()) if LINES_FILE.exists() else {}
+    joseki = {}
+    for entry in JOSEKI_TEXT:
+        line = lines.get(entry.key)
+        if not line:
+            continue  # not generated yet
+        moves = tuple(
+            {"move": point_from_gtp(step["move"]), "alternatives": [point_from_gtp(a) for a in step["alternatives"]]}
+            for step in line["moves"]
+        )
+        joseki[entry.key] = Joseki(
+            entry.key, entry.family, entry.level, entry.name, entry.idea, entry.summary, entry.notes, moves
+        )
+    return joseki
+
+
+def chinese_texts() -> dict[str, str]:
+    """English → Chinese for every joseki text, for the translations."""
+    pairs = {}
+    for entry in JOSEKI_TEXT:
+        for english, chinese in (entry.name, entry.idea, entry.summary, *entry.notes):
+            pairs[english] = chinese
+    return pairs
+
+
+JOSEKI = load_joseki()

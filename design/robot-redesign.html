@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Redesign Preview</title>
+<style>
+  /* A preview only: the website does not load this file. Each theme's colours are copied from style.css,
+     plus the robot's own colours (mint for the eyes, chips and send button, and its bubble). */
+  .theme-ink {
+    --background: #f3eee2; --surface: #fbf8f1; --surface-soft: #f5efe2; --border: #d8cdb9;
+    --text: #1f1d1a; --muted: #6f675d; --dark: #26221e; --seal: #b8372b;
+    --mint: #3fa98a; --mint-text: #23725c; --mint-soft: #dff2ea; --robot-bubble: #ffffff; --player-bubble: #26221e;
+  }
+  .theme-wood {
+    --background: #e7d2ad; --surface: #fbf3e4; --surface-soft: #f4e6cc; --border: #d2b487;
+    --text: #2e1d10; --muted: #765d45; --dark: #3b2414; --seal: #8a3b22;
+    --mint: #3a9a7e; --mint-text: #22664f; --mint-soft: #e3efe0; --robot-bubble: #fffaf1; --player-bubble: #3b2414;
+  }
+  .theme-bamboo {
+    --background: #e6eedb; --surface: #f8fbf1; --surface-soft: #eef4e2; --border: #c3d2b1;
+    --text: #1d2a1b; --muted: #566650; --dark: #233f27; --seal: #a8352b;
+    --mint: #3a9e80; --mint-text: #20664f; --mint-soft: #dcefe4; --robot-bubble: #ffffff; --player-bubble: #233f27;
+  }
+  .theme-night {
+    --background: #16191f; --surface: #232831; --surface-soft: #1d2129; --border: #3a414d;
+    --text: #e9e3d6; --muted: #a39d90; --dark: #0f1115; --seal: #b8372b;
+    --mint: #4fc4a0; --mint-text: #7fe0c2; --mint-soft: #213a35; --robot-bubble: #2e3440; --player-bubble: #e9e3d6;
+  }
+  .theme-night .bubble.player-says { color: #16191f; }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 24px 16px 60px;
+    background: var(--background);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+  }
+
+  h1, h2 { font-family: "Kaiti SC", "STKaiti", "KaiTi", "Iowan Old Style", Georgia, serif; }
+  h1 { margin: 0 0 4px; }
+  h2 { margin: 36px 0 12px; font-size: 22px; }
+  .note { color: var(--muted); margin: 0 0 8px; }
+
+  .row { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-end; }
+  .figure { display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 100%; }
+  .figure span { color: var(--muted); font-size: 14px; }
+
+  .theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+  .theme-sample {
+    padding: 16px; border-radius: 16px; background: var(--background); color: var(--text);
+    display: flex; flex-direction: column; gap: 14px; align-items: flex-start;
+  }
+  .theme-sample h3 { margin: 0; font-size: 16px; }
+
+  /* ---------- The robot: its only animation is an occasional blink ---------- */
+  .robot { width: 64px; height: 64px; overflow: visible; }
+  .robot.big { width: 120px; height: 120px; }
+  .robot .eyes { animation: blink 6s infinite; transform-origin: 32px 33px; }
+  @keyframes blink { 0%, 96%, 100% { transform: scaleY(1); } 98% { transform: scaleY(0.15); } }
+  @media (prefers-reduced-motion: reduce) {
+    .robot .eyes, .typing i { animation: none; }
+  }
+
+  /* ---------- The floating button ---------- */
+  .ask-button {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 6px 6px 6px 18px; border: none; border-radius: 999px;
+    background: var(--surface); color: var(--text);
+    font: inherit; font-weight: 600; font-size: 15px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16), 0 0 0 1px var(--border);
+    cursor: pointer; transition: transform 0.2s ease;
+  }
+  .ask-button .robot { width: 48px; height: 48px; }
+  .ask-button:hover { transform: translateY(-2px); }
+  .face-only { padding: 6px; }
+
+  /* ---------- The chat panel ---------- */
+  .panel {
+    width: min(380px, 100%); height: 540px;
+    display: flex; flex-direction: column; overflow: hidden;
+    background: var(--surface); color: var(--text); border-radius: 24px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22), 0 0 0 1px var(--border);
+  }
+  .panel.short { height: 430px; }
+
+  .panel-header {
+    display: flex; align-items: center; gap: 12px; padding: 16px 16px 14px;
+    background: linear-gradient(135deg, var(--mint-soft), var(--surface) 70%);
+    border-bottom: 1px solid var(--border);
+  }
+  .panel-header .robot { width: 46px; height: 46px; }
+  .panel-title { flex: 1; }
+  .panel-title strong { display: block; font-size: 17px; }
+  .panel-title small { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
+  .online-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); }
+  .seal {
+    display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 4px;
+    background: var(--seal); color: #fff; font-family: "Kaiti SC", "STKaiti", "KaiTi", serif; font-size: 18px;
+    transform: rotate(-4deg);
+  }
+  .close {
+    width: 32px; height: 32px; border: none; border-radius: 50%;
+    background: var(--surface-soft); color: var(--text); font-size: 15px; cursor: pointer;
+  }
+
+  .messages {
+    flex: 1; overflow-y: auto; padding: 16px;
+    display: flex; flex-direction: column; gap: 12px; background: var(--surface-soft);
+  }
+  .message-row { display: flex; align-items: flex-end; gap: 8px; }
+  .message-row.user { justify-content: flex-end; }
+  .message-row .robot { width: 30px; height: 30px; flex: none; }
+  .bubble { margin: 0; max-width: 78%; padding: 10px 14px; border-radius: 18px; line-height: 1.5; font-size: 16px; }
+  .bubble.robot-says { background: var(--robot-bubble); border-bottom-left-radius: 6px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); }
+  .bubble.player-says { background: var(--player-bubble); color: #fbf8f1; border-bottom-right-radius: 6px; }
+  .typing { display: flex; gap: 5px; padding: 14px 16px; }
+  .typing i { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); animation: hop 1s infinite ease-in-out; }
+  .typing i:nth-child(2) { animation-delay: 0.15s; }
+  .typing i:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes hop { 0%, 80%, 100% { opacity: 0.3; transform: none; } 40% { opacity: 1; transform: translateY(-4px); } }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; padding-left: 38px; }
+  .chip {
+    padding: 6px 12px; border: 1px solid var(--mint); border-radius: 999px;
+    background: var(--surface); color: var(--mint-text); font: inherit; font-size: 14px; cursor: pointer;
+  }
+  .chip:hover { background: var(--mint-soft); }
+
+  .ask-form { display: flex; gap: 8px; padding: 12px; background: var(--surface); border-top: 1px solid var(--border); }
+  .ask-form input {
+    flex: 1; min-width: 0; padding: 11px 16px; border: 1px solid var(--border); border-radius: 999px;
+    background: var(--surface-soft); color: var(--text); font: inherit; font-size: 16px;
+  }
+  .send { width: 44px; height: 44px; flex: none; border: none; border-radius: 50%; background: var(--mint); color: #fff; font-size: 18px; }
+
+  /* ---------- A phone, 375 px wide ---------- */
+  .phone {
+    position: relative; width: 375px; max-width: 100%; height: 720px; overflow: hidden;
+    border: 10px solid #111; border-radius: 40px; background: var(--background);
+  }
+  .phone-page { padding: 50px 16px; }
+  .phone-page .card { height: 110px; margin-bottom: 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); }
+  .phone .ask-button { position: absolute; right: 16px; bottom: 16px; }
+  .phone .panel { position: absolute; left: 16px; right: 16px; bottom: 16px; width: auto; height: min(540px, calc(100% - 40px)); }
+
+  /* ---------- The page tour card ---------- */
+  .tour-card {
+    display: flex; gap: 14px; align-items: flex-start; max-width: 440px; padding: 16px;
+    background: var(--surface); border-radius: 20px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.2), 0 0 0 1px var(--border);
+  }
+  .tour-card .robot { width: 56px; height: 56px; flex: none; }
+  .tour-card p { margin: 0 0 12px; line-height: 1.5; }
+  .tour-controls { display: flex; align-items: center; gap: 8px; }
+  .tour-controls .count { color: var(--muted); font-size: 14px; flex: 1; }
+  .tour-controls button {
+    padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); font: inherit; font-size: 14px;
+  }
+  .tour-controls .next { background: var(--dark); color: #fbf8f1; border-color: var(--dark); }
+</style>
+</head>
+<body class="theme-ink">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <radialGradient id="new-stone" cx="35%" cy="28%" r="80%">
+        <stop offset="0" stop-color="#ffffff"/>
+        <stop offset="0.65" stop-color="#f3efe7"/>
+        <stop offset="1" stop-color="#d9d2c4"/>
+      </radialGradient>
+      <!-- A white stone with an antenna, a dark visor and big green eyes. -->
+      <symbol id="new-robot" viewBox="0 0 64 64">
+        <line x1="32" y1="9" x2="32" y2="3.5" stroke="#26221e" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="32" cy="3.5" r="3.2" fill="#3fa98a"/>
+        <circle cx="32" cy="35" r="26" fill="url(#new-stone)" stroke="#bdb5a6" stroke-width="0.8"/>
+        <rect x="14" y="22" width="36" height="22" rx="11" fill="#26221e"/>
+        <g class="eyes">
+          <ellipse cx="24.5" cy="33" rx="4.2" ry="5" fill="#7fe0c2"/>
+          <ellipse cx="39.5" cy="33" rx="4.2" ry="5" fill="#7fe0c2"/>
+          <circle cx="26" cy="31" r="1.5" fill="#ffffff"/>
+          <circle cx="41" cy="31" r="1.5" fill="#ffffff"/>
+        </g>
+        <path d="M26 50 Q32 54.5 38 50" fill="none" stroke="#26221e" stroke-width="2.4" stroke-linecap="round"/>
+        <ellipse cx="15" cy="48" rx="3.4" ry="2.2" fill="#f2a7a0" opacity="0.75"/>
+        <ellipse cx="49" cy="48" rx="3.4" ry="2.2" fill="#f2a7a0" opacity="0.75"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <template id="panel-english">
+    <div class="panel short" role="dialog" aria-label="Go helper robot">
+      <div class="panel-header">
+        <svg class="robot"><use href="#new-robot"/></svg>
+        <div class="panel-title"><strong>Go helper robot</strong><small><span class="online-dot"></span>Answers questions about Go</small></div>
+        <button class="close" aria-label="Close">✕</button>
+      </div>
+      <div class="messages">
+        <div class="message-row"><svg class="robot"><use href="#new-robot"/></svg>
+          <p class="bubble robot-says">Hi! I answer questions about Go. Ask me anything, or tap a question below.</p></div>
+        <div class="chips"><button class="chip">What is ko?</button><button class="chip">How do I win?</button></div>
+        <div class="message-row user"><p class="bubble player-says">What is ko?</p></div>
+        <div class="message-row"><svg class="robot"><use href="#new-robot"/></svg>
+          <p class="bubble robot-says typing" aria-label="Typing"><i></i><i></i><i></i></p></div>
+      </div>
+      <form class="ask-form" onsubmit="return false"><input aria-label="Your question about Go" placeholder="Ask about Go…"><button class="send" aria-label="Ask">➤</button></form>
+    </div>
+  </template>
+
+  <h1>New robot design</h1>
+  <p class="note">A preview only. Nothing here is on the GoMind website yet. The robot only blinks now and then; hovering lifts the button a little.</p>
+
+  <h2>1. The robot</h2>
+  <div class="row">
+    <div class="figure"><svg class="robot big"><use href="#new-robot"/></svg><span>Large</span></div>
+    <div class="figure"><button class="ask-button">Ask a question <svg class="robot"><use href="#new-robot"/></svg></button><span>Laptop button</span></div>
+    <div class="figure"><button class="ask-button face-only" aria-label="Ask a question"><svg class="robot"><use href="#new-robot"/></svg></button><span>Phone button</span></div>
+  </div>
+
+  <h2>2. Chinese site, with the 问 seal</h2>
+  <div class="panel short" role="dialog" aria-label="围棋问答机器人" lang="zh">
+    <div class="panel-header">
+      <svg class="robot"><use href="#new-robot"/></svg>
+      <div class="panel-title"><strong>围棋问答机器人</strong><small><span class="online-dot"></span>回答围棋问题</small></div>
+      <span class="seal" aria-hidden="true">问</span>
+      <button class="close" aria-label="关闭">✕</button>
+    </div>
+    <div class="messages">
+      <div class="message-row"><svg class="robot"><use href="#new-robot"/></svg>
+        <p class="bubble robot-says">你好！我回答围棋的问题。随便问我，或者点下面的问题。</p></div>
+      <div class="chips"><button class="chip">什么是打劫？</button><button class="chip">怎样才算赢？</button><button class="chip">什么是眼？</button></div>
+      <div class="message-row user"><p class="bubble player-says">什么是打劫？</p></div>
+      <div class="message-row"><svg class="robot"><use href="#new-robot"/></svg>
+        <p class="bubble robot-says">劫是一种不能马上提回的情况：被提掉一子后，要先在别处下一手，才能提回来。</p></div>
+    </div>
+    <form class="ask-form" onsubmit="return false"><input aria-label="你的围棋问题" placeholder="问一个围棋问题…"><button class="send" aria-label="提问">➤</button></form>
+  </div>
+
+  <h2>3. All four themes</h2>
+  <div class="theme-grid">
+    <div class="theme-sample theme-ink"><h3>Ink (default)</h3><button class="ask-button">Ask a question <svg class="robot"><use href="#new-robot"/></svg></button><div data-panel></div></div>
+    <div class="theme-sample theme-wood"><h3>Wood</h3><button class="ask-button">Ask a question <svg class="robot"><use href="#new-robot"/></svg></button><div data-panel></div></div>
+    <div class="theme-sample theme-bamboo"><h3>Bamboo</h3><button class="ask-button">Ask a question <svg class="robot"><use href="#new-robot"/></svg></button><div data-panel></div></div>
+    <div class="theme-sample theme-night"><h3>Night</h3><button class="ask-button">Ask a question <svg class="robot"><use href="#new-robot"/></svg></button><div data-panel></div></div>
+  </div>
+
+  <h2>4. On a phone (375 px wide)</h2>
+  <div class="row">
+    <div class="figure">
+      <div class="phone"><div class="phone-page"><div class="card"></div><div class="card"></div><div class="card"></div><div class="card"></div><div class="card"></div></div>
+        <button class="ask-button face-only" aria-label="Ask a question"><svg class="robot"><use href="#new-robot"/></svg></button></div>
+      <span>Closed: only the face, in the corner</span>
+    </div>
+    <div class="figure">
+      <div class="phone"><div class="phone-page"><div class="card"></div><div class="card"></div><div class="card"></div></div><div data-panel></div></div>
+      <span>Open: the chat fills the width</span>
+    </div>
+  </div>
+
+  <h2>5. The page tour</h2>
+  <div class="tour-card">
+    <svg class="robot"><use href="#new-robot"/></svg>
+    <div>
+      <p>This is the 死活题 page. Pick a level, then solve problems at that level. I'll show you each part.</p>
+      <div class="tour-controls"><span class="count">1 of 6</span><button>Skip</button><button class="next">Next</button></div>
+    </div>
+  </div>
+
+  <script>
+    // The same English chat window in every theme sample and in the open phone.
+    const panel = document.getElementById("panel-english");
+    for (const slot of document.querySelectorAll("[data-panel]")) slot.replaceWith(panel.content.cloneNode(true));
+  </script>
+</body>
+</html>
